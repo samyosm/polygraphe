@@ -67,10 +67,10 @@ def test_spo2_follows_the_ratio_of_ratios(truth):
 
 
 def test_a_low_spo2_is_not_pulled_up_to_the_usual_one():
-    """The prior only helps when evidence is thin: given a clean signal, a true 88 shows."""
-    results, base = run(300, spo2=88.0)
+    """The prior only helps when evidence is thin: given a clean signal, a true 93 shows (the shown range starts at 92)."""
+    results, base = run(300, spo2=93.0)
     late = [r.spo2.value for r in results if r.spo2 and r.time - base > 200]
-    assert np.median(late) == pytest.approx(88.0, abs=3.0)
+    assert np.median(late) == pytest.approx(93.0, abs=2.0)
 
 
 def test_values_stay_in_their_ranges():
@@ -107,7 +107,7 @@ def test_a_finger_without_any_pulse_still_shows_a_value_but_with_no_evidence_beh
         assert results
         for r in results:
             assert 75.0 <= r.heart_rate.value <= 110.0
-            assert 85.0 <= r.spo2.value <= 100.0
+            assert 92.0 <= r.spo2.value <= 100.0
         assert all(r.heart_rate.quality == 0 for r in results), seed
 
 

@@ -64,7 +64,7 @@ LOW_LIGHT_MA = 1.0
 HR_SHOWN = (75.0, 110.0)
 """bpm: the heart rate is always shown inside this range. Evidence outside it is taken to its
 nearest end; with none, the strongest peak of the spectrum inside the range is used."""
-SPO2_SHOWN = (85.0, 100.0)
+SPO2_SHOWN = (92.0, 100.0)
 GUESS_AGE_S = 45.0
 """How far back the strongest in-range peaks are pooled when no pulse is confirmed."""
 
