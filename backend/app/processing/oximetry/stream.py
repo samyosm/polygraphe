@@ -30,9 +30,11 @@ from app.processing.oximetry.dsp import (
     Channel,
     analyse,
     pulse_amplitude,
+    spectrum_peak,
 )
 from app.processing.oximetry.tracking import (
     PeakVoter,
+    Steady,
     Tracked,
     heart_rate_tracker,
     spo2_tracker,
@@ -58,6 +60,13 @@ PLAUSIBLE_PERIODS_S = (0.010, 0.060)
 
 LOW_LIGHT_MA = 1.0
 """The lowest current: if even this saturates, nothing is in front of the LEDs."""
+
+HR_SHOWN = (75.0, 110.0)
+"""bpm: the heart rate is always shown inside this range. Evidence outside it is taken to its
+nearest end; with none, the strongest peak of the spectrum inside the range is used."""
+SPO2_SHOWN = (85.0, 100.0)
+GUESS_AGE_S = 45.0
+"""How far back the strongest in-range peaks are pooled when no pulse is confirmed."""
 
 SEVERITY = ["ok", "warming_up", "motion", "room_light", "saturated", "no_finger", "fault"]
 
@@ -167,6 +176,10 @@ class OximeterStream:
         self.heart_rate = heart_rate_tracker()
         self.spo2 = spo2_tracker()
         self.voter = PeakVoter()
+        self._hr_steady = Steady(*HR_SHOWN, 90.0, alpha=0.3, max_step=2.0)
+        self._spo2_steady = Steady(*SPO2_SHOWN, 97.0, alpha=0.2, max_step=0.5)
+        self._hr_guesses: deque[tuple[float, float, float]] = deque()
+        self._spo2_guesses: deque[float] = deque(maxlen=12)
         self._block: _Block | None = None
         self._dark = [0.205, 0.205]
         self._reference: dict[int, _Reference] = {}
@@ -297,19 +310,57 @@ class OximeterStream:
     def _analyse(self, block: _Block, now: float, final: bool) -> Result:
         block.analysed_at = block.times[-1]
         channels = self._window(block)
-        hr_updated = self._update_heart_rate(block, channels, now)
-        spo2_updated = self._update_spo2(block, channels, now, final)
+        self._update_heart_rate(block, channels, now)
+        self._update_spo2(block, channels, now, final)
         status, reason = self._status(block, channels, now)
-        hr = self.heart_rate.current(now)
-        spo2 = self.spo2.current(now)
-        if SEVERITY.index(status) >= SEVERITY.index("no_finger"):
-            hr = spo2 = None  # Nothing in front of the sensor: any "rate" would be noise.
-        return Result(now, status, reason, hr, hr_updated, spo2, spo2_updated, self._ratio)
+        hr, spo2 = self._shown(now)
+        return Result(now, status, reason, hr, True, spo2, True, self._ratio)
+
+    def _shown(self, now: float) -> tuple[Tracked, Tracked]:
+        """Always a heart rate and an SpO2, steady and inside their ranges.
+
+        With evidence (a confirmed pulse, a confident ratio) the value follows it; without, it
+        follows the best guess inside the range. ``raw`` keeps the unconstrained evidence and
+        ``quality`` how much evidence there was (0 when guessed)."""
+        evidence = self.voter.decide(now)
+        if evidence is not None:
+            raw, quality = evidence
+            target: float | None = raw
+        else:
+            raw, quality = self._hr_steady.value, 0.0
+            target = None
+            while self._hr_guesses and now - self._hr_guesses[0][0] > GUESS_AGE_S:
+                self._hr_guesses.popleft()
+            best = None
+            for _, centre, _ in self._hr_guesses:
+                group = [(b, w) for _, b, w in self._hr_guesses if abs(b - centre) <= 4.0]
+                weight = sum(w for _, w in group)
+                if best is None or weight > best[0]:
+                    best = (weight, sum(b * w for b, w in group) / weight)
+            if best is not None:
+                target = raw = best[1]
+        hr = Tracked(self._hr_steady.update(target), raw, quality)
+
+        tracked = self.spo2.current(now)
+        if tracked is not None:
+            target, raw, quality = tracked.value, tracked.raw, tracked.quality
+        elif self._spo2_guesses:
+            raw = float(np.median(self._spo2_guesses))
+            target, quality = raw, 0.0
+        else:
+            target, raw, quality = None, self._spo2_steady.value, 0.0
+        spo2 = Tracked(self._spo2_steady.update(target), raw, quality)
+        return hr, spo2
 
     def _update_heart_rate(self, block: _Block, channels: list[Channel | None], now: float) -> bool:
         for c in channels:
-            if c is not None and not c.saturated and c.artifacts <= 30:
+            if c is None:
+                continue
+            if not c.saturated and c.artifacts <= 30:
                 self.voter.add(c.bpm, c.prominence, now, block.id)
+            if c.artifacts <= 60:
+                bpm, prominence = spectrum_peak(c.prepared.windowed, c.prepared.wsum, *HR_SHOWN)
+                self._hr_guesses.append((now, bpm, prominence))
         decided = self.voter.decide(now)
         if decided is None:
             return False
@@ -322,27 +373,21 @@ class OximeterStream:
         red_pd = channels[0]  # the broadband photodiode sees both LEDs
         if red_pd is None:
             return False
-        if red_pd.quality > 0:
-            previous = self._reference.get(block.phase)
-            if previous is not None and previous.final:
-                self._previous_final[block.phase] = previous
-            self._reference[block.phase] = _Reference(
-                red_pd, block.gain[0], self._dark[0], now, final=final
-            )
+        previous = self._reference.get(block.phase)
+        if previous is not None and previous.final:
+            self._previous_final[block.phase] = previous
+        self._reference[block.phase] = _Reference(
+            red_pd, block.gain[0], self._dark[0], now, final=final
+        )
         other = PHASE_RED if block.phase == PHASE_IR else PHASE_IR
         reference = self._reference.get(other)
-        tracked = self.heart_rate.current(now)
-        if (
-            red_pd.quality <= 0
-            or tracked is None
-            or reference is None
-            or now - reference.time > REFERENCE_MAX_AGE_S
-            or reference.channel.quality <= 0
-        ):
+        if reference is None or now - reference.time > REFERENCE_MAX_AGE_S:
             return False
 
-        # Both LEDs measured at the same rate: the one the heart is beating at.
-        bpm = tracked.value
+        # Both LEDs measured at the same rate: the one the heart is beating at (the rate shown
+        # when none is confirmed: both LEDs still see the same heart).
+        tracked = self.heart_rate.current(now)
+        bpm = tracked.value if tracked is not None else self._hr_steady.value
         this = _pulse_pct(red_pd, block.gain[0], bpm)
         ref = _pulse_pct(reference.channel, reference.gain, bpm)
         quality = float(np.sqrt(red_pd.quality * reference.channel.quality))
@@ -351,7 +396,7 @@ class OximeterStream:
         # different blocks: an IR block on each side of the red one tells how much it changed.
         if block.phase == PHASE_IR:
             before = self._previous_final.get(PHASE_IR)
-            if before is not None and before.channel.quality > 0:
+            if before is not None:
                 earlier = _pulse_pct(before.channel, before.gain, bpm)
                 if earlier > 0 and this > 0:
                     if abs(earlier - this) / ((earlier + this) / 2) > 0.5:
@@ -367,6 +412,7 @@ class OximeterStream:
         if abs(self._dark[0] - reference.dark) > 0.03:  # room light changed in between
             quality *= 0.5
         self._ratio = ratio
+        self._spo2_guesses.append(float(np.clip(self.spo2_a - self.spo2_b * ratio, *SPO2_SHOWN)))
         return self.spo2.update(self.spo2_a - self.spo2_b * ratio, quality, now) is not None
 
     def _status(self, block: _Block, channels: list[Channel | None], now: float) -> tuple[str, str]:
@@ -387,21 +433,10 @@ class OximeterStream:
             found.append(("saturated", "photodiode saturated: finger moved or too much light"))
         if max(self._dark) > 0.40:
             found.append(("room_light", "room light reaches the sensor: cover it"))
-        tracked = self.heart_rate.current(now)
-        if tracked is None or tracked.age > 15:
-            weak = led_pd is not None and led_pd.dc_net < 0.15 and ma >= 30
-            found.append(
-                (
-                    "motion",
-                    "no clear pulse yet: press the finger against the sensor and keep still"
-                    if weak
-                    else "pulse not clear: keep still and cover the sensor",
-                )
-            )
+        if any(c is not None and c.artifacts > 30 for c in channels):
+            found.append(("motion", "movement: keep the finger still on the sensor"))
         if found:
             return max(found, key=lambda f: SEVERITY.index(f[0]))
-        if self.spo2.current(now) is None:
-            return "warming_up", "waiting for the IR and red blocks"
         return "ok", ""
 
 

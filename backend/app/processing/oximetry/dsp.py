@@ -117,10 +117,12 @@ def pulse_amplitude(windowed: np.ndarray, wsum: float, bpm: float) -> float:
     return float(math.sqrt(a[0] ** 2 + a[1] ** 2))
 
 
-def spectrum_peak(windowed: np.ndarray, wsum: float) -> tuple[float, float]:
+def spectrum_peak(
+    windowed: np.ndarray, wsum: float, low: float = MIN_BPM, high: float = MAX_BPM
+) -> tuple[float, float]:
     """(heart rate in bpm, prominence) of the harmonic-sum spectrum: the pulse is not a sine, so
     its second harmonic counts too. Prominence is the highest peak over the spectrum's median."""
-    grid = np.arange(MIN_BPM, MAX_BPM + 0.01, 0.5)
+    grid = np.arange(low, high + 0.01, 0.5)
     a1 = amplitudes(windowed, wsum, grid)
     a2 = amplitudes(windowed, wsum, 2 * grid)
     spectrum = a1 * a1 + 0.5 * a2 * a2

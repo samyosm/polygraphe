@@ -213,3 +213,28 @@ class PeakVoter:
         prominence = (weight / count - self.floor) / (self.full - self.floor)
         agreement = min(1.0, (count - self.votes + 1) / 4)
         return rate, max(0.0, min(1.0, 0.7 * prominence + 0.3 * agreement))
+
+
+class Steady:
+    """What is shown: a value held inside a range and kept from jumping.
+
+    Each update moves the value toward its target by a fraction (``alpha``), by at most
+    ``max_step``, so two consecutive values are always close. Before the first target it holds
+    ``start``.
+    """
+
+    def __init__(
+        self, low: float, high: float, start: float, *, alpha: float, max_step: float
+    ) -> None:
+        self.low, self.high = low, high
+        self.alpha, self.max_step = alpha, max_step
+        self.value = start
+
+    def clamp(self, x: float) -> float:
+        return max(self.low, min(self.high, x))
+
+    def update(self, target: float | None) -> float:
+        if target is not None:
+            move = self.alpha * (self.clamp(target) - self.value)
+            self.value += max(-self.max_step, min(self.max_step, move))
+        return self.value
