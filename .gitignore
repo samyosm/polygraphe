@@ -1,2 +1,5 @@
 # Deployment secrets
 .env
+
+# Scratch output (diagrams, etc.)
+/temp/
