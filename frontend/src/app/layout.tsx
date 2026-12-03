@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import { IBM_Plex_Sans } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
-import { rtlLocales, type Locale } from "@/i18n/config";
 import { SiteHeader } from "@/components/site-header";
+import { type Locale, rtlLocales } from "@/i18n/config";
 import "./globals.css";
 
 const plexSans = IBM_Plex_Sans({

@@ -2,3 +2,4 @@
 include/secrets.h
 .vscode/*
 !.vscode/extensions.json
+flash.md
