@@ -6,14 +6,21 @@ the signal had settled. Here those samples are assembled into blocks, and a *sli
 over the settled part of the current block is analysed every couple of seconds, instead of one
 analysis per block: a result comes about every ``HOP_S`` seconds while a block is measuring.
 
-- Heart rate: from both photodiodes, whichever LED is on, combined by quality, then tracked.
-- SpO2: the ratio of ratios, (AC/DC at red) / (AC/DC at IR), both measured on the broadband
-  (red) photodiode at the same heart rate, the current window against the most recent block
-  of the other LED; then SpO2 = A - B * R, then tracked.
+Time matters: the board does not sample at 50 Hz but at about 36 Hz (each sample takes the
+ADS1115 four conversions), so the frequencies of a window can only be read on its real time
+axis. Every sample gets its time from the device clock (the start of each batch) and each
+window is resampled to a uniform 50 Hz grid before analysis.
 
-Every value carries its unfiltered ``raw`` estimate and a ``quality``.
+- Heart rate: from both photodiodes, whichever LED is on. The peak of each window votes; a rate
+  needs several windows to agree (``tracking.PeakVoter``); then it is tracked.
+- SpO2: the ratio of ratios, (AC/DC at red) / (AC/DC at IR), both measured on the broadband
+  (red) photodiode at the same heart rate; the IR value is that of the blocks around the red
+  one when both exist; then SpO2 = A - B * R, then tracked.
+
+Every value carries its unfiltered ``raw`` estimate, a ``quality`` and its ``age``.
 """
 
+from collections import deque
 from dataclasses import dataclass, field
 
 import numpy as np
@@ -24,19 +31,30 @@ from app.processing.oximetry.dsp import (
     analyse,
     pulse_amplitude,
 )
-from app.processing.oximetry.tracking import Tracked, heart_rate_tracker, spo2_tracker
+from app.processing.oximetry.tracking import (
+    PeakVoter,
+    Tracked,
+    heart_rate_tracker,
+    spo2_tracker,
+)
 
 PHASE_DARK, PHASE_IR, PHASE_RED = 0, 1, 2
 
-MIN_WINDOW = int(5 * FS)
-"""Settled samples needed before a block is analysed: five seconds."""
-MAX_WINDOW = int(10 * FS)
-HOP = int(2 * FS)
-"""A new window is analysed every two seconds of new settled samples."""
-DARK_SKIP = int(0.2 * FS)
+MIN_WINDOW_S = 5.0
+"""Settled seconds needed before a block is analysed."""
+MAX_WINDOW_S = 12.0
+HOP_S = 2.0
+"""A new window is analysed every two seconds of new settled signal."""
+MAX_GAP_S = 1.0
+"""Samples lost for longer than this in a block: the block is started over (shorter gaps are
+bridged by the resampling)."""
+DARK_SKIP = 10
 """The first samples of a dark period still carry the previous LED's tail."""
-REFERENCE_MAX_AGE_S = 60.0
+REFERENCE_MAX_AGE_S = 90.0
 """The other LED's block must be this recent to be compared with the current one."""
+NOMINAL_PERIOD_S = 1 / FS
+PLAUSIBLE_PERIODS_S = (0.010, 0.060)
+"""Sampling periods that make sense (17 to 100 Hz): anything else is a gap, not a rate."""
 
 LOW_LIGHT_MA = 1.0
 """The lowest current: if even this saturates, nothing is in front of the LEDs."""
@@ -51,6 +69,8 @@ class Batch:
     t0: float
     """Unix seconds of the first sample, 0 if the device clock was not set."""
     dt: float
+    """Seconds between samples. Only the real period if ``dt_measured``."""
+    dt_measured: bool
     blk: list[int]
     ph: list[int]
     st: list[int]
@@ -78,6 +98,7 @@ class Batch:
         return cls(
             t0=float(data.get("t0", 0)) / 1000.0,
             dt=float(data.get("dt_ms", 1000 / FS)) / 1000.0,
+            dt_measured=bool(data.get("dtm", False)),
             blk=blk,
             ph=ph,
             st=st,
@@ -97,23 +118,33 @@ class _Block:
     phase: int
     gain: tuple[float, float]
     ma: tuple[float, float]
+    times: list[float] = field(default_factory=list)
     ac: list[list[float]] = field(default_factory=lambda: [[], []])
     dc: list[list[float]] = field(default_factory=lambda: [[], []])
     """Settled samples only (for a LED block)."""
     dark_dc: list[list[float]] = field(default_factory=lambda: [[], []])
     seen: int = 0
-    analysed_at: int = 0
+    analysed_at: float = 0.0
     max_dc: list[float] = field(default_factory=lambda: [0.0, 0.0])
+
+    def restart(self) -> None:
+        self.times.clear()
+        for p in range(2):
+            self.ac[p].clear()
+            self.dc[p].clear()
+        self.analysed_at = 0.0
 
 
 @dataclass(frozen=True, slots=True)
 class _Reference:
-    """The latest analysis of the red photodiode for one LED, to compare with the other LED."""
+    """The red photodiode's last analysis in one LED's block, to compare with the other LED."""
 
     channel: Channel
     gain: float
     dark: float
     time: float
+    final: bool
+    """The window at the end of its block, not one while it was still running."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -135,33 +166,71 @@ class OximeterStream:
         self.spo2_a, self.spo2_b = spo2_a, spo2_b
         self.heart_rate = heart_rate_tracker()
         self.spo2 = spo2_tracker()
+        self.voter = PeakVoter()
         self._block: _Block | None = None
         self._dark = [0.205, 0.205]
         self._reference: dict[int, _Reference] = {}
+        self._previous_final: dict[int, _Reference] = {}
         self._ratio: float | None = None
-        self._last_batch_end = 0.0
+        self._periods: deque[float] = deque(maxlen=40)
+        self._previous: tuple[float, int] | None = None
+        self._last_time: float | None = None
 
     def reset(self) -> None:
         self.__init__(self.spo2_a, self.spo2_b)
 
-    # --- Input -------------------------------------------------------------------------
+    # --- Time ----------------------------------------------------------------------------
+
+    @property
+    def period(self) -> float:
+        """Seconds per sample as measured from the device clock (nominal until known)."""
+        return float(np.median(self._periods)) if len(self._periods) >= 3 else NOMINAL_PERIOD_S
+
+    def _sample_period(self, batch: Batch) -> float:
+        """Seconds per sample: what the device measured, else what the device clock says about
+        the batches so far (the stored stamps inside a batch are nominal, not real)."""
+        if batch.dt_measured:
+            return batch.dt
+        if len(self._periods) >= 3:
+            return float(np.median(self._periods))
+        return batch.dt
+
+    def _times(self, batch: Batch, arrival: float) -> np.ndarray:
+        n = len(batch)
+        if batch.t0 > 0 and not batch.dt_measured and self._previous is not None:
+            previous_t0, previous_n = self._previous
+            period = (batch.t0 - previous_t0) / previous_n
+            if PLAUSIBLE_PERIODS_S[0] < period < PLAUSIBLE_PERIODS_S[1]:
+                self._periods.append(period)
+        dt = self._sample_period(batch)
+        if batch.t0 > 0:
+            self._previous = (batch.t0, n)
+            start = batch.t0
+        elif self._last_time is not None and arrival - self._last_time < 1.0:
+            start = self._last_time + dt  # No clock on the device: follow on from the last sample.
+        else:
+            start = arrival - (n - 1) * dt
+        times = start + np.arange(n) * dt
+        self._last_time = float(times[-1])
+        return times
+
+    # --- Input ---------------------------------------------------------------------------
 
     def feed(self, batch: Batch, arrival: float) -> list[Result]:
         """Samples in; the results they complete out (usually none, now and then one)."""
-        start = batch.t0 if batch.t0 > 0 else arrival - (len(batch) - 1) * batch.dt
+        times = self._times(batch, arrival)
         results: list[Result] = []
         blk = np.asarray(batch.blk)
         bounds = [0, *(np.flatnonzero(np.diff(blk)) + 1).tolist(), len(batch)]
         for a, b in zip(bounds, bounds[1:], strict=False):
-            time = start + (b - 1) * batch.dt
-            self._last_batch_end = time
+            now = float(times[b - 1])
             if self._block is None or self._block.id != batch.blk[a]:
-                results += self._close(time)
+                results += self._close(now)
                 self._block = _Block(batch.blk[a], batch.ph[a], batch.gain, batch.ma)
-            results += self._segment(batch, a, b, time)
+            results += self._segment(batch, times, a, b, now)
         return results
 
-    def _segment(self, batch: Batch, a: int, b: int, time: float) -> list[Result]:
+    def _segment(self, batch: Batch, times: np.ndarray, a: int, b: int, now: float) -> list[Result]:
         block = self._block
         assert block is not None
         block.gain, block.ma = batch.gain, batch.ma
@@ -177,16 +246,20 @@ class OximeterStream:
         for i in range(a, b):
             for p in range(2):
                 block.max_dc[p] = max(block.max_dc[p], batch.dc[p][i])
-            if batch.st[i]:
-                for p in range(2):
-                    block.ac[p].append(batch.ac[p][i])
-                    block.dc[p].append(batch.dc[p][i])
-        settled = len(block.ac[0])
-        if settled >= MIN_WINDOW and settled - block.analysed_at >= HOP:
-            return [self._analyse(block, time)]
+            if not batch.st[i]:
+                continue
+            if block.times and times[i] - block.times[-1] > MAX_GAP_S:
+                block.restart()  # Too much was lost to bridge: measure this block afresh.
+            block.times.append(float(times[i]))
+            for p in range(2):
+                block.ac[p].append(batch.ac[p][i])
+                block.dc[p].append(batch.dc[p][i])
+        span = block.times[-1] - block.times[0] if block.times else 0.0
+        if span >= MIN_WINDOW_S and block.times[-1] - block.analysed_at >= HOP_S:
+            return [self._analyse(block, now, final=False)]
         return []
 
-    def _close(self, time: float) -> list[Result]:
+    def _close(self, now: float) -> list[Result]:
         """The block that was running ended: its dark level counts, and its tail is analysed."""
         block, self._block = self._block, None
         if block is None:
@@ -195,85 +268,108 @@ class OximeterStream:
             if block.dark_dc[0]:
                 self._dark = [float(np.mean(block.dark_dc[p])) for p in range(2)]
             return []
-        settled = len(block.ac[0])
-        if settled >= MIN_WINDOW and settled - block.analysed_at >= HOP // 2:
-            return [self._analyse(block, time)]
+        span = block.times[-1] - block.times[0] if block.times else 0.0
+        if span >= MIN_WINDOW_S and block.times[-1] - block.analysed_at >= HOP_S / 2:
+            return [self._analyse(block, now, final=True)]
+        # No new window, but the last one is this block's: it is the reference for the other LED.
+        reference = self._reference.get(block.phase)
+        if reference is not None and not reference.final:
+            self._reference[block.phase] = _Reference(
+                reference.channel, reference.gain, reference.dark, reference.time, final=True
+            )
         return []
 
-    # --- Analysis ----------------------------------------------------------------------
+    # --- Analysis ------------------------------------------------------------------------
 
     def _window(self, block: _Block) -> list[Channel | None]:
-        n = min(len(block.ac[0]), MAX_WINDOW)
-        return [
-            analyse(
-                np.asarray(block.ac[p][-n:]),
-                np.asarray(block.dc[p][-n:]),
-                self._dark[p],
-                block.gain[p],
-            )
-            for p in range(2)
-        ]
+        """The last seconds of the settled signal, on a uniform time grid, analysed."""
+        t = np.asarray(block.times)
+        keep = t >= t[-1] - MAX_WINDOW_S
+        t = t[keep]
+        grid = np.arange(t[0], t[-1], 1 / FS)
+        out: list[Channel | None] = []
+        for p in range(2):
+            ac = np.interp(grid, t, np.asarray(block.ac[p])[keep])
+            dc = np.interp(grid, t, np.asarray(block.dc[p])[keep])
+            out.append(analyse(ac, dc, self._dark[p], block.gain[p]))
+        return out
 
-    def _analyse(self, block: _Block, time: float) -> Result:
-        block.analysed_at = len(block.ac[0])
+    def _analyse(self, block: _Block, now: float, final: bool) -> Result:
+        block.analysed_at = block.times[-1]
         channels = self._window(block)
-        hr_updated = self._update_heart_rate(channels, time)
-        spo2_updated = self._update_spo2(block, channels, time)
-        status, reason = self._status(block, channels, time)
-        hr = self.heart_rate.current(time)
-        spo2 = self.spo2.current(time)
+        hr_updated = self._update_heart_rate(block, channels, now)
+        spo2_updated = self._update_spo2(block, channels, now, final)
+        status, reason = self._status(block, channels, now)
+        hr = self.heart_rate.current(now)
+        spo2 = self.spo2.current(now)
         if SEVERITY.index(status) >= SEVERITY.index("no_finger"):
             hr = spo2 = None  # Nothing in front of the sensor: any "rate" would be noise.
-        return Result(time, status, reason, hr, hr_updated, spo2, spo2_updated, self._ratio)
+        return Result(now, status, reason, hr, hr_updated, spo2, spo2_updated, self._ratio)
 
-    def _update_heart_rate(self, channels: list[Channel | None], time: float) -> bool:
-        found = [c for c in channels if c is not None and c.quality > 0]
-        if not found:
+    def _update_heart_rate(self, block: _Block, channels: list[Channel | None], now: float) -> bool:
+        for c in channels:
+            if c is not None and not c.saturated and c.artifacts <= 30:
+                self.voter.add(c.bpm, c.prominence, now, block.id)
+        decided = self.voter.decide(now)
+        if decided is None:
             return False
-        best = max(found, key=lambda c: c.quality)
-        bpm, quality = best.bpm, best.quality
-        others = [c for c in found if c is not best and abs(c.bpm - best.bpm) < 0.06 * best.bpm]
-        if others:  # two photodiodes agree: more reason to believe it
-            weights = [best.quality, *(c.quality for c in others)]
-            bpm = float(np.average([best.bpm, *(c.bpm for c in others)], weights=weights))
-            quality = min(1.0, quality + 0.25 * sum(c.quality for c in others))
-        return self.heart_rate.update(bpm, quality, time) is not None
+        bpm, quality = decided
+        return self.heart_rate.update(bpm, quality, now) is not None
 
-    def _update_spo2(self, block: _Block, channels: list[Channel | None], time: float) -> bool:
+    def _update_spo2(
+        self, block: _Block, channels: list[Channel | None], now: float, final: bool
+    ) -> bool:
         red_pd = channels[0]  # the broadband photodiode sees both LEDs
         if red_pd is None:
             return False
-        # Remember this window of the red photodiode for the other LED to compare with.
         if red_pd.quality > 0:
-            self._reference[block.phase] = _Reference(red_pd, block.gain[0], self._dark[0], time)
+            previous = self._reference.get(block.phase)
+            if previous is not None and previous.final:
+                self._previous_final[block.phase] = previous
+            self._reference[block.phase] = _Reference(
+                red_pd, block.gain[0], self._dark[0], now, final=final
+            )
         other = PHASE_RED if block.phase == PHASE_IR else PHASE_IR
         reference = self._reference.get(other)
+        tracked = self.heart_rate.current(now)
         if (
             red_pd.quality <= 0
+            or tracked is None
             or reference is None
-            or time - reference.time > REFERENCE_MAX_AGE_S
+            or now - reference.time > REFERENCE_MAX_AGE_S
             or reference.channel.quality <= 0
         ):
             return False
 
         # Both LEDs measured at the same rate: the one the heart is beating at.
-        tracked = self.heart_rate.current(time)
-        bpm = tracked.value if tracked is not None else red_pd.bpm
+        bpm = tracked.value
         this = _pulse_pct(red_pd, block.gain[0], bpm)
         ref = _pulse_pct(reference.channel, reference.gain, bpm)
+        quality = float(np.sqrt(red_pd.quality * reference.channel.quality))
+
+        # Perfusion changes between blocks (finger pressure), and the two LEDs are measured in
+        # different blocks: an IR block on each side of the red one tells how much it changed.
+        if block.phase == PHASE_IR:
+            before = self._previous_final.get(PHASE_IR)
+            if before is not None and before.channel.quality > 0:
+                earlier = _pulse_pct(before.channel, before.gain, bpm)
+                if earlier > 0 and this > 0:
+                    if abs(earlier - this) / ((earlier + this) / 2) > 0.5:
+                        quality *= 0.3  # The IR amplitude moved too much to trust the ratio.
+                    this = (this + earlier) / 2  # The red block sits between the two.
+        else:
+            quality *= 0.6  # Only the IR block before it is known so far.
+
         red, ir = (this, ref) if block.phase == PHASE_RED else (ref, this)
         if ir <= 0 or red <= 0:
             return False
         ratio = red / ir
-        quality = float(np.sqrt(red_pd.quality * reference.channel.quality))
         if abs(self._dark[0] - reference.dark) > 0.03:  # room light changed in between
             quality *= 0.5
         self._ratio = ratio
-        return self.spo2.update(self.spo2_a - self.spo2_b * ratio, quality, time) is not None
+        return self.spo2.update(self.spo2_a - self.spo2_b * ratio, quality, now) is not None
 
-    def _status(
-        self, block: _Block, channels: list[Channel | None], time: float
-    ) -> tuple[str, str]:
+    def _status(self, block: _Block, channels: list[Channel | None], now: float) -> tuple[str, str]:
         found: list[tuple[str, str]] = []
         ma = block.ma[0] if block.phase == PHASE_IR else block.ma[1]
         if ma <= LOW_LIGHT_MA and max(block.max_dc) > 2.0:
@@ -284,22 +380,27 @@ class OximeterStream:
             found.append(
                 (
                     "fault",
-                    f"no {colour} light reaches the photodiode: check the finger "
-                    "position and wiring",
+                    f"no {colour} light reaches the photodiode: check the finger and the wiring",
                 )
             )
         if any(c is not None and c.saturated for c in channels) and ma > LOW_LIGHT_MA:
             found.append(("saturated", "photodiode saturated: finger moved or too much light"))
         if max(self._dark) > 0.40:
             found.append(("room_light", "room light reaches the sensor: cover it"))
-        quality = max((c.quality for c in channels if c is not None), default=0.0)
-        if quality < 0.15:
-            found.append(("motion", "pulse not clean: keep still and cover the sensor"))
+        tracked = self.heart_rate.current(now)
+        if tracked is None or tracked.age > 15:
+            weak = led_pd is not None and led_pd.dc_net < 0.15 and ma >= 30
+            found.append(
+                (
+                    "motion",
+                    "no clear pulse yet: press the finger against the sensor and keep still"
+                    if weak
+                    else "pulse not clear: keep still and cover the sensor",
+                )
+            )
         if found:
             return max(found, key=lambda f: SEVERITY.index(f[0]))
-        if self.heart_rate.current(time) is None:
-            return "warming_up", "waiting for a clean pulse"
-        if self.spo2.current(time) is None:
+        if self.spo2.current(now) is None:
             return "warming_up", "waiting for the IR and red blocks"
         return "ok", ""
 

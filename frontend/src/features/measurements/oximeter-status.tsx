@@ -3,6 +3,7 @@
 import { useFormatter, useTranslations } from "next-intl";
 import { useSyncExternalStore } from "react";
 import { useActivityText } from "@/features/devices/activity-card";
+import { LiveWaveforms } from "@/features/devices/monitoring";
 import { OximeterVerdict } from "@/features/devices/oximeter-verdict";
 import { TimelineBar } from "@/features/devices/process-timeline";
 import { useDevice } from "@/features/devices/use-device";
@@ -25,7 +26,7 @@ export function OximeterStatus({
 }) {
   const t = useTranslations("measurements.oximeter");
   const format = useFormatter();
-  const { snapshot } = useDevice(deviceId ?? null);
+  const { store: deviceStore, snapshot } = useDevice(deviceId ?? null);
   const activity = useActivityText(snapshot.state);
   const stored = useSyncExternalStore(
     store.states.subscribe,
@@ -34,7 +35,7 @@ export function OximeterStatus({
   );
   const live = snapshot.result;
   // Neither a verdict nor a live device: not an oximeter, nothing to show.
-  if (!stored && !live && !activity) return null;
+  if (!stored && !live && !activity && !deviceId) return null;
 
   const updatedAt = live ? live.at : stored ? stored.time * 1000 : undefined;
   const storedReason =
@@ -73,6 +74,7 @@ export function OximeterStatus({
           <TimelineBar snapshot={snapshot} />
         </div>
       )}
+      {deviceId && <LiveWaveforms store={deviceStore} />}
     </section>
   );
 }

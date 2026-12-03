@@ -83,10 +83,15 @@ class OximeterService:
         stream = self._stream(device_id, now)
         recording = self._recording_trial(device_id) is not None
 
-        self._hub.publish_event(device_id, EVENT_SAMPLES, self._live(device_id, batch), "none")
         results = stream.feed(batch, now)
+        live = self._live(device_id, batch, stream.period)
+        self._hub.publish_event(device_id, EVENT_SAMPLES, live, "none")
         if recording:
-            self._spawn(self._bulk_store.write(Stage.RAW, self._samples(device_id, batch, now)))
+            self._spawn(
+                self._bulk_store.write(
+                    Stage.RAW, self._samples(device_id, batch, now, stream.period)
+                )
+            )
         for result in results:
             self._hub.publish_event(
                 device_id, EVENT_RESULT, self._result_event(result, recording), "latest"
@@ -116,11 +121,11 @@ class OximeterService:
 
     # --- Outputs -----------------------------------------------------------------------
 
-    def _live(self, device_id: str, batch: Batch) -> dict[str, Any]:
+    def _live(self, device_id: str, batch: Batch, period: float) -> dict[str, Any]:
         """The live waveform event: what the website's chart draws."""
         pulse_filter = self._filters.setdefault(device_id, PulseFilter())
         return {
-            "dt_ms": round(batch.dt * 1000),
+            "dt_ms": round(period * 1000),
             "led": list(batch.ph),
             "dc": batch.dc,
             "ac": batch.ac,
@@ -153,9 +158,9 @@ class OximeterService:
         return data
 
     @staticmethod
-    def _samples(device_id: str, batch: Batch, arrival: float) -> list[Measurement]:
+    def _samples(device_id: str, batch: Batch, arrival: float, period: float) -> list[Measurement]:
         """The raw samples as measurements, to be stored while a trial records."""
-        start = batch.t0 if batch.t0 > 0 else arrival - (len(batch) - 1) * batch.dt
+        start = batch.t0 if batch.t0 > 0 else arrival - (len(batch) - 1) * period
         return [
             Measurement(
                 kind=kinds.OXIMETER_RAW,
@@ -168,8 +173,12 @@ class OximeterService:
                     "led": batch.ph[i],
                     "block": batch.blk[i],
                     "settled": batch.st[i],
+                    "red_gain": batch.gain[0],
+                    "ir_gain": batch.gain[1],
+                    "ir_ma": batch.ma[0],
+                    "red_ma": batch.ma[1],
                 },
-                timestamp=datetime.fromtimestamp(start + i * batch.dt, UTC),
+                timestamp=datetime.fromtimestamp(start + i * period, UTC),
                 tags={"source": "websocket"},
             )
             for i in range(len(batch))

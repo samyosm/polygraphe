@@ -49,10 +49,15 @@ def device_batches(
     ma: tuple[float, float] = (4.5, 6.5),
     gain: tuple[float, float] = (48.0, 101.0),
     epoch_ms: int = 0,
+    rate: float = FS,
+    drop: float = 0.0,
 ):
     """What the firmware sends: batches of 10 samples, following its measuring cycle.
 
     dark, IR settling, IR measuring (8 s), dark, red settling, red measuring (14 s), and again.
+    ``rate`` is the real number of samples per second (the board does about 36, not 50): the
+    pulse is a function of real time, and with ``epoch_ms`` every batch carries the device clock
+    of its first sample. ``drop`` is the fraction of batches lost on the way.
     The true SpO2 fixes the ratio of ratios R = (110 - spo2) / 25 between the two LEDs. The IR
     photodiode (board 3) only sees the IR LED. Yields (event data, seconds since the start).
     """
@@ -67,7 +72,7 @@ def device_batches(
         (2, 700, 1, "red"),  # red, measuring (14 s)
     ]
     samples = {k: [] for k in ("blk", "ph", "st", "r_dc", "i_dc", "r_ac", "i_ac")}
-    total = int(seconds * FS)
+    total = int(seconds * rate)
     block, produced, t_phase = 0, 0, 0.0
     while produced < total:
         for phase, count, settled, led in cycle:
@@ -75,7 +80,7 @@ def device_batches(
             for k in range(count):
                 if produced >= total:
                     break
-                t = t_phase + k / FS
+                t = t_phase + k / rate
                 shape = np.sin(2 * np.pi * bpm / 60 * t) + 0.35 * np.sin(
                     4 * np.pi * bpm / 30 * t + 0.6
                 )
@@ -101,12 +106,14 @@ def device_batches(
                 ):
                     samples[key].append(value)
                 produced += 1
-            t_phase += count / FS
+            t_phase += count / rate
     for start in range(0, total, 10):
         s = slice(start, start + 10)
+        if drop and rng.random() < drop:
+            continue
         yield (
             {
-                "t0": epoch_ms + start * 20 if epoch_ms else 0,
+                "t0": epoch_ms + round(start / rate * 1000) if epoch_ms else 0,
                 "dt_ms": 20,
                 "blk": samples["blk"][s],
                 "ph": samples["ph"][s],
@@ -116,5 +123,5 @@ def device_batches(
                 "gain": list(gain),
                 "ma": list(ma),
             },
-            (start + 9) / FS,
+            (start + 9) / rate,
         )

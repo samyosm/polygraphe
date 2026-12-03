@@ -15,6 +15,34 @@ import type { Control } from "./use-control";
 
 const WAVEFORM_SECONDS = 20;
 
+/** The light and pulse waveforms, to follow the finger and the signal in real time. */
+export function LiveWaveforms({ store }: { store: DeviceStore }) {
+  const t = useTranslations("devices");
+  const fields = useMemo(
+    () => [
+      { key: "red", label: t("monitoring.redPd") },
+      { key: "ir", label: t("monitoring.irPd") },
+    ],
+    [t],
+  );
+  return (
+    <div className="grid gap-4 lg:grid-cols-2">
+      <Waveform
+        title={t("monitoring.light")}
+        hint={t("monitoring.lightHint")}
+        series={store.samples.dc}
+        fields={fields}
+      />
+      <Waveform
+        title={t("monitoring.pulse")}
+        hint={t("monitoring.pulseHint")}
+        series={store.samples.pulse}
+        fields={fields}
+      />
+    </div>
+  );
+}
+
 export function Monitoring({
   store,
   snapshot,
@@ -61,7 +89,7 @@ export function Monitoring({
   );
 }
 
-function Waveform({
+export function Waveform({
   title,
   hint,
   series,

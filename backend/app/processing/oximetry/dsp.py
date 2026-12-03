@@ -5,9 +5,18 @@ real data, now running on the server: the device only sends raw samples. It work
 *window* of one photodiode channel, i.e. the AC output (the amplified pulse, centred on 1.65 V)
 and the DC output (the total light) while one LED is on, sampled at ``FS`` Hz.
 
-Steps: band-pass 0.5-4 Hz (forwards and backwards, so no phase shift), drop the edges, clip
-spikes, Hann window; then the heart rate by a harmonic-sum spectrum cross-checked with a count
-of the individual beats, and the pulse amplitude at that rate.
+Steps: band-pass (forwards and backwards, so no phase shift), drop the edges, clip spikes, Hann
+window; then the heart rate by a harmonic-sum spectrum, and the pulse amplitude at that rate.
+
+What tells a pulse from noise is the *prominence* of the spectrum's highest peak: its height over
+the typical (median) level of the spectrum. Measured on real sessions it separates correct
+detections from wrong ones with an AUC of 0.94, against 0.70-0.74 for a score built from the
+share of energy and the signal-to-noise ratio, which this replaces. One window is never enough
+to decide (noise alone reaches a prominence of 29): the decision is taken over several windows
+(see ``tracking.PeakVoter``).
+
+The samples must be on a uniform time grid at ``FS``: the board does not sample at exactly 50 Hz
+(about 36 Hz in practice), so the stream resamples each window by the device clock first.
 """
 
 import math
@@ -38,8 +47,10 @@ def _biquad(f0: float, highpass: bool) -> tuple[float, float, float, float, floa
     return b0, b1, b2, -2 * cw / a0, (1 - alpha) / a0
 
 
-HIGHPASS = _biquad(0.5, highpass=True)
-LOWPASS = _biquad(4.0, highpass=False)
+BAND = (0.7, 3.5)
+"""Hz: 42 to 210 bpm. Narrower than the 0.5-4 Hz it started with: less low-frequency drift."""
+HIGHPASS = _biquad(BAND[0], highpass=True)
+LOWPASS = _biquad(BAND[1], highpass=False)
 
 
 def _filter(coefficients, x: np.ndarray, reverse: bool, highpass: bool) -> None:
@@ -101,9 +112,14 @@ def amplitudes(windowed: np.ndarray, wsum: float, bpm: np.ndarray) -> np.ndarray
     return 2 * np.abs(phases @ windowed) / wsum
 
 
-def spectral_rate(windowed: np.ndarray, wsum: float) -> float:
-    """Heart rate by the harmonic-sum spectrum: the pulse is not a sine, so its second
-    harmonic counts too. Interpolated between the 0.5 bpm bins."""
+def pulse_amplitude(windowed: np.ndarray, wsum: float, bpm: float) -> float:
+    a = amplitudes(windowed, wsum, np.array([bpm, 2 * bpm]))
+    return float(math.sqrt(a[0] ** 2 + a[1] ** 2))
+
+
+def spectrum_peak(windowed: np.ndarray, wsum: float) -> tuple[float, float]:
+    """(heart rate in bpm, prominence) of the harmonic-sum spectrum: the pulse is not a sine, so
+    its second harmonic counts too. Prominence is the highest peak over the spectrum's median."""
     grid = np.arange(MIN_BPM, MAX_BPM + 0.01, 0.5)
     a1 = amplitudes(windowed, wsum, grid)
     a2 = amplitudes(windowed, wsum, 2 * grid)
@@ -115,57 +131,12 @@ def spectral_rate(windowed: np.ndarray, wsum: float) -> float:
         d = y0 - 2 * y1 + y2
         if d < 0:
             bpm += 0.25 * float((y0 - y2) / d)
-    return bpm
+    return bpm, float(spectrum[k] / (np.median(spectrum) + 1e-18))
 
 
-def beat_rate(x: np.ndarray) -> tuple[float, float, int]:
-    """Heart rate by counting individual beats (the dips): rate, regularity (the coefficient of
-    variation of the intervals, lower is steadier) and how many beats. Rate 0 if too few."""
-    n = len(x)
-    sd = math.sqrt(float(np.mean(x * x)))
-    refractory = int(0.3 * FS)
-    beats: list[int] = []
-    for i in range(5, n - 5):
-        if x[i] > -0.5 * sd:
-            continue
-        neighbourhood = x[i - 5 : i + 6]
-        if x[i] > neighbourhood.min():
-            continue
-        if beats and i - beats[-1] < refractory:
-            if x[i] < x[beats[-1]]:
-                beats[-1] = i
-            continue
-        beats.append(i)
-    if len(beats) < 4:
-        return 0.0, 1.0, len(beats)
-    intervals = np.diff(beats) / FS
-    median = float(np.median(intervals))
-    kept = intervals[(intervals > 0.6 * median) & (intervals < 1.6 * median)]
-    if len(kept) < 3:
-        return 0.0, 1.0, len(beats)
-    cv = float(np.std(kept) / np.mean(kept))
-    return 60.0 / median, cv, len(beats)
-
-
-def noise_ratio(windowed: np.ndarray, wsum: float, bpm: float) -> float:
-    """Power of the pulse over the typical power at the other frequencies (signal to noise)."""
-    a1 = amplitudes(windowed, wsum, np.array([bpm]))[0]
-    a2 = amplitudes(windowed, wsum, np.array([2 * bpm]))[0]
-    signal = (a1 * a1 + a2 * a2) / 2
-    grid = np.arange(45.0, 200.01, 3.0)
-    keep = (
-        (np.abs(grid - bpm) >= 18) & (np.abs(grid - 2 * bpm) >= 18) & (np.abs(grid - bpm / 2) >= 9)
-    )
-    if not keep.any():
-        return 0.0
-    amp = amplitudes(windowed, wsum, grid[keep])
-    noise = float(np.mean(amp * amp))
-    return signal / noise if noise > 0 else 0.0
-
-
-def pulse_amplitude(windowed: np.ndarray, wsum: float, bpm: float) -> float:
-    a = amplitudes(windowed, wsum, np.array([bpm, 2 * bpm]))
-    return float(math.sqrt(a[0] ** 2 + a[1] ** 2))
+PROMINENCE_FLOOR = 9.0
+"""Below this a peak is no better than what noise produces; at ``PROMINENCE_FULL`` it is clear."""
+PROMINENCE_FULL = 30.0
 
 
 @dataclass(frozen=True, slots=True)
@@ -173,16 +144,11 @@ class Channel:
     """What one window of one photodiode says."""
 
     bpm: float
-    """Heart rate, from the spectrum, after the octave cross-check with the beat count."""
-    beat_bpm: float
-    beats: int
-    agree: bool
-    """Spectrum and beat count give about the same rate."""
+    """Heart rate: the highest peak of the spectrum."""
+    prominence: float
+    """How far that peak stands out of the spectrum (1 = not at all)."""
     amplitude: float
     """Volts, of the pulse at ``bpm`` (fundamental and first harmonic)."""
-    share: float
-    """Share of the signal's energy that is at the heart rate (0 to 1): how periodic it is."""
-    snr: float
     artifacts: float
     dc_net: float
     """Light of the LED on this photodiode: mean DC minus the dark level, volts."""
@@ -190,7 +156,7 @@ class Channel:
     pulse_pct: float
     """Pulse amplitude relative to the light, in percent (AC/DC): what the SpO2 compares."""
     quality: float
-    """0 (nothing usable) to 1 (a clean pulse)."""
+    """0 (nothing usable) to 1 (a clean pulse), from the prominence."""
     prepared: Prepared
     """Kept to measure the pulse at another rate (the SpO2 compares two LEDs at one rate)."""
 
@@ -202,31 +168,16 @@ def clamp01(value: float) -> float:
 def analyse(
     ac: np.ndarray, dc: np.ndarray, dark: float, gain: float, rail_hits: int | None = None
 ) -> Channel | None:
-    """One window of one photodiode: AC and DC samples while an LED was on, the DC level in the
-    dark just before, and the gain of this photodiode's AC amplifier."""
+    """One window of one photodiode on a uniform grid: AC and DC samples while an LED was on,
+    the DC level in the dark just before, and the gain of this photodiode's AC amplifier."""
     if rail_hits is None:
         rail_hits = int(np.count_nonzero((ac < 0.05) | (ac > 3.25)))
     prepared = prepare(ac, rail_hits)
     if prepared is None:
         return None
 
-    bpm = spectral_rate(prepared.windowed, prepared.wsum)
-    beat_bpm, cv, beats = beat_rate(prepared.x)
-    if beat_bpm > 0 and cv < 0.2:  # octave errors: the spectrum may lock on half or double
-        if abs(bpm / 2 - beat_bpm) < 0.1 * beat_bpm:
-            bpm /= 2
-        elif abs(bpm * 2 - beat_bpm) < 0.1 * beat_bpm:
-            bpm *= 2
-    agree = not (beat_bpm > 0 and abs(bpm - beat_bpm) > 0.15 * bpm)
-
+    bpm, prominence = spectrum_peak(prepared.windowed, prepared.wsum)
     amplitude = pulse_amplitude(prepared.windowed, prepared.wsum, bpm)
-    a = amplitudes(prepared.windowed, prepared.wsum, np.array([bpm, 2 * bpm]))
-    share = (
-        min(1.0, float((a[0] ** 2 + a[1] ** 2) / 2 / prepared.variance))
-        if prepared.variance > 0
-        else 0.0
-    )
-    snr = noise_ratio(prepared.windowed, prepared.wsum, bpm)
     dc_net = float(np.mean(dc)) - dark
     saturated = bool(np.max(dc) > SATURATION_V)
     pulse_pct = amplitude / gain / dc_net * 100 if dc_net > 0 else 0.0
@@ -235,21 +186,11 @@ def analyse(
     at_edge = bpm <= MIN_BPM + 1 or bpm >= MAX_BPM - 1
     quality = 0.0
     if not saturated and dc_net >= 0.01 and prepared.artifacts <= 30 and not at_edge:
-        # Noise alone always has a highest peak, so both must hold: most of the energy at one
-        # rate, and a peak well above the noise (noise alone stays under an SNR of about 8,
-        # measured on simulated signals; a faint real pulse is above it).
-        periodic = clamp01((share - 0.45) / 0.40)
-        clean = clamp01(math.log10(max(snr, 1.0) / 8.0) / math.log10(100.0 / 8.0))
-        quality = math.sqrt(periodic * clean) * (1.0 if agree else 0.6)
-        quality *= clamp01(1.0 - prepared.artifacts / 60.0)
+        quality = clamp01((prominence - PROMINENCE_FLOOR) / (PROMINENCE_FULL - PROMINENCE_FLOOR))
     return Channel(
         bpm=bpm,
-        beat_bpm=beat_bpm,
-        beats=beats,
-        agree=agree,
+        prominence=prominence,
         amplitude=amplitude,
-        share=share,
-        snr=snr,
         artifacts=prepared.artifacts,
         dc_net=dc_net,
         saturated=saturated,
