@@ -224,7 +224,8 @@
       "diagnosing": "诊断中：{test}（第 {step} 步，共 {steps} 步）",
       "shineLight": "请现在用光照射传感器",
       "fault": "未在测量：光电二极管的转换器无响应。请运行诊断。",
-      "unknown": "未知活动"
+      "unknown": "未知活动",
+      "idle": "空闲：传感器已关闭。请检查传感器，或开始记录。"
     },
     "monitoring": {
       "redPd": "红光光电二极管",
@@ -355,6 +356,56 @@
       "events": "收到的事件",
       "filter": "显示",
       "allEvents": "所有事件"
+    },
+    "acquisition": {
+      "title": "传感器",
+      "check": "检查传感器",
+      "stopCheck": "停止检查",
+      "needsOperator": "开始检查需要操作员模式。",
+      "checkTitle": "检查传感器",
+      "checkHint": "记录之前，请确认手指放置正确、受试者保持不动，并查看传感器的读数。检查期间不会保存任何数据。然后开始记录。",
+      "state": {
+        "idle": "已关闭",
+        "preview": "检查中",
+        "recording": "记录中"
+      },
+      "hint": {
+        "idle": "传感器已关闭：不进行测量，没有任何光源点亮，也不保存任何数据。检查传感器可查看它们的读数；记录本身需从试验中开始。",
+        "preview": "传感器已开启以便您检查：手指放置正确，受试者保持不动。读数实时显示，不保存任何数据。无人停止的检查会在 15 分钟后自动结束。",
+        "recording": "有试验正在记录此设备：传感器测得的所有数据都会保存。试验停止时记录随之停止。"
+      }
+    },
+    "sensors": {
+      "oximeter": "血氧仪",
+      "gsr": "皮肤电导",
+      "off": "已关闭",
+      "noResultYet": "测量中…首个结果约需 15 秒。",
+      "outOfRange": "超出范围（{mv} mV）：皮肤未接触，或模块需要校准"
+    },
+    "timeline": {
+      "title": {
+        "cycle": "测量周期",
+        "calibration": "校准",
+        "diagnosis": "诊断"
+      },
+      "took": "用时 {s} 秒",
+      "elapsed": "{s}/{of} 秒",
+      "usually": "约 {s} 秒",
+      "nextResult": "约 {s} 秒后给出下一个心率",
+      "total": "共约 {s} 秒",
+      "cycleNote": "一个完整周期（先红外后红光）约需 {s} 秒。每个红外段之后给出一次心率；红外、红光、红外三段完成后给出一次 SpO₂。",
+      "rows": {
+        "dark_ir": "红外 LED 之前的暗电平",
+        "ir_settling": "红外 LED 点亮：等待信号稳定",
+        "ir_measuring": "红外 LED 点亮：测量中",
+        "result": "已给出心率",
+        "dark_red": "红光 LED 之前的暗电平",
+        "red_settling": "红光 LED 点亮：等待信号稳定",
+        "red_measuring": "红光 LED 点亮：测量中",
+        "cal_dark": "光电二极管的暗电平",
+        "cal_ir": "寻找红外 LED 电流",
+        "cal_red": "寻找红光 LED 电流"
+      }
     }
   }
 }

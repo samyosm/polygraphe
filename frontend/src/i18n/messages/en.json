@@ -217,14 +217,15 @@
       "calibratingIr": "Calibrating: finding the right current for the IR LED",
       "calibratingRed": "Calibrating: finding the right current for the red LED",
       "dark": "All LEDs off: measuring the dark level before the {next} LED",
-      "settling": "{led} LED on: waiting for the signal to settle",
-      "measuring": "{led} LED on: measuring ({samples} of {target} samples)",
+      "settling": "{Led} LED on: waiting for the signal to settle",
+      "measuring": "{Led} LED on: measuring ({samples} of {target} samples)",
       "stopped": "Stopped: all LEDs are off",
       "hold": "Holding the LED of board {board} on at {ma} mA",
       "diagnosing": "Diagnosing: {test} (step {step} of {steps})",
       "shineLight": "Shine a light on the sensor now",
       "fault": "Not measuring: the photodiode converters do not answer. Run the diagnosis.",
-      "unknown": "Unknown activity"
+      "unknown": "Unknown activity",
+      "idle": "Idle: the sensors are off. Check them or start a recording to begin."
     },
     "monitoring": {
       "redPd": "Red photodiode",
@@ -355,6 +356,56 @@
       "events": "Events received",
       "filter": "Show",
       "allEvents": "All events"
+    },
+    "acquisition": {
+      "title": "Sensors",
+      "check": "Check the sensors",
+      "stopCheck": "Stop the check",
+      "needsOperator": "Starting a check needs operator mode.",
+      "checkTitle": "Check the sensors",
+      "checkHint": "Before recording, make sure the finger is well placed and the person is still, and see what the sensors say. Nothing is stored during the check. Then start the recording.",
+      "state": {
+        "idle": "Off",
+        "preview": "Checking",
+        "recording": "Recording"
+      },
+      "hint": {
+        "idle": "The sensors are off: nothing is measured, nothing is lit and nothing is stored. Check them to see what they see; the recording itself is started from the trial.",
+        "preview": "The sensors are on so you can check them: the finger well placed, the person still. What they see is shown live; nothing is stored. A check nobody stops ends by itself after 15 minutes.",
+        "recording": "A trial is recording this device: everything the sensors measure is stored. It stops when the trial is stopped."
+      }
+    },
+    "sensors": {
+      "oximeter": "Oximeter",
+      "gsr": "Skin conductance",
+      "off": "off",
+      "noResultYet": "Measuring… the first result takes about 15 s.",
+      "outOfRange": "out of range ({mv} mV): no skin contact, or the module needs calibrating"
+    },
+    "timeline": {
+      "title": {
+        "cycle": "The measuring cycle",
+        "calibration": "Calibration",
+        "diagnosis": "The diagnosis"
+      },
+      "took": "took {s} s",
+      "elapsed": "{s} of {of} s",
+      "usually": "about {s} s",
+      "nextResult": "next heart rate in about {s} s",
+      "total": "about {s} s in all",
+      "cycleNote": "One full cycle, IR then red, takes about {s} s. A heart rate is reported after every IR block, a SpO₂ once an IR, a red and an IR block are done.",
+      "rows": {
+        "dark_ir": "Dark level, before the IR LED",
+        "ir_settling": "IR LED on: letting the signal settle",
+        "ir_measuring": "IR LED on: measuring",
+        "result": "Heart rate reported",
+        "dark_red": "Dark level, before the red LED",
+        "red_settling": "Red LED on: letting the signal settle",
+        "red_measuring": "Red LED on: measuring",
+        "cal_dark": "Dark level of the photodiodes",
+        "cal_ir": "Finding the IR LED current",
+        "cal_red": "Finding the red LED current"
+      }
     }
   }
 }

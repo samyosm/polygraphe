@@ -224,7 +224,8 @@
       "diagnosing": "Diagnóstico: {test} (paso {step} de {steps})",
       "shineLight": "Ilumine el sensor ahora",
       "fault": "No se mide: los conversores de los fotodiodos no responden. Ejecute el diagnóstico.",
-      "unknown": "Actividad desconocida"
+      "unknown": "Actividad desconocida",
+      "idle": "En reposo: los sensores están apagados. Compruébelos o inicie una grabación para empezar."
     },
     "monitoring": {
       "redPd": "Fotodiodo rojo",
@@ -355,6 +356,56 @@
       "events": "Eventos recibidos",
       "filter": "Mostrar",
       "allEvents": "Todos los eventos"
+    },
+    "acquisition": {
+      "title": "Sensores",
+      "check": "Comprobar los sensores",
+      "stopCheck": "Detener la comprobación",
+      "needsOperator": "Iniciar una comprobación requiere el modo operador.",
+      "checkTitle": "Comprobar los sensores",
+      "checkHint": "Antes de grabar, asegúrese de que el dedo está bien colocado y de que la persona está quieta, y vea lo que dicen los sensores. No se guarda nada durante la comprobación. Después, inicie la grabación.",
+      "state": {
+        "idle": "Apagados",
+        "preview": "Comprobando",
+        "recording": "Grabando"
+      },
+      "hint": {
+        "idle": "Los sensores están apagados: no se mide nada, no se enciende nada y no se guarda nada. Compruébelos para ver lo que ven; la grabación en sí se inicia desde el ensayo.",
+        "preview": "Los sensores están encendidos para que pueda comprobarlos: dedo bien colocado, persona quieta. Lo que ven se muestra en directo; no se guarda nada. Una comprobación que nadie detiene termina sola a los 15 minutos.",
+        "recording": "Un ensayo está grabando este dispositivo: todo lo que miden los sensores se guarda. Termina cuando se detiene el ensayo."
+      }
+    },
+    "sensors": {
+      "oximeter": "Oxímetro",
+      "gsr": "Conductancia de la piel",
+      "off": "apagado",
+      "noResultYet": "Midiendo… el primer resultado tarda unos 15 s.",
+      "outOfRange": "fuera de rango ({mv} mV): sin contacto con la piel, o el módulo necesita calibración"
+    },
+    "timeline": {
+      "title": {
+        "cycle": "El ciclo de medición",
+        "calibration": "Calibración",
+        "diagnosis": "El diagnóstico"
+      },
+      "took": "tardó {s} s",
+      "elapsed": "{s} de {of} s",
+      "usually": "unos {s} s",
+      "nextResult": "próxima frecuencia cardíaca en unos {s} s",
+      "total": "unos {s} s en total",
+      "cycleNote": "Un ciclo completo, IR y luego rojo, dura unos {s} s. Se da una frecuencia cardíaca tras cada bloque IR, y una SpO₂ cuando se han completado un bloque IR, uno rojo y otro IR.",
+      "rows": {
+        "dark_ir": "Nivel de oscuridad, antes del LED IR",
+        "ir_settling": "LED IR encendido: esperando a que la señal se estabilice",
+        "ir_measuring": "LED IR encendido: midiendo",
+        "result": "Frecuencia cardíaca entregada",
+        "dark_red": "Nivel de oscuridad, antes del LED rojo",
+        "red_settling": "LED rojo encendido: esperando a que la señal se estabilice",
+        "red_measuring": "LED rojo encendido: midiendo",
+        "cal_dark": "Nivel de oscuridad de los fotodiodos",
+        "cal_ir": "Búsqueda de la corriente del LED IR",
+        "cal_red": "Búsqueda de la corriente del LED rojo"
+      }
     }
   }
 }
