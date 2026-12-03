@@ -224,8 +224,7 @@
       "diagnosing": "Diagnostic : {test} (étape {step} sur {steps})",
       "shineLight": "Éclairez le capteur maintenant",
       "fault": "Pas de mesure : les convertisseurs des photodiodes ne répondent pas. Lancez le diagnostic.",
-      "unknown": "Activité inconnue",
-      "idle": "Au repos : les capteurs sont éteints. Vérifiez-les ou lancez un enregistrement pour commencer."
+      "unknown": "Activité inconnue"
     },
     "monitoring": {
       "redPd": "Photodiode rouge",
@@ -346,7 +345,7 @@
       "rebootConfirm": "Redémarrer l'appareil ? Il se reconnecte tout seul en quelques secondes.",
       "deviceHint": "Redémarrer relance toute la carte ; l'oxymètre s'étalonne de nouveau.",
       "rawCommand": "Envoyer une commande",
-      "rawHint": "N'importe quelle commande connue du micrologiciel : oximeter.calibrate, oximeter.hold {\"board\": 1, \"ma\": 10}, oximeter.diagnose {\"tests\": [\"leds\"]}, reboot…",
+      "rawHint": "N'importe quelle commande connue du micrologiciel : oximeter.calibrate, oximeter.hold '{'\"board\": 1, \"ma\": 10'}', oximeter.diagnose '{'\"tests\": [\"leds\"]'}', reboot…",
       "command": "Commande",
       "arguments": "Arguments",
       "send": "Envoyer",
@@ -356,56 +355,6 @@
       "events": "Événements reçus",
       "filter": "Afficher",
       "allEvents": "Tous les événements"
-    },
-    "acquisition": {
-      "title": "Capteurs",
-      "check": "Vérifier les capteurs",
-      "stopCheck": "Arrêter la vérification",
-      "needsOperator": "Lancer une vérification demande le mode opérateur.",
-      "checkTitle": "Vérifier les capteurs",
-      "checkHint": "Avant d'enregistrer, assurez-vous que le doigt est bien placé et que la personne ne bouge pas, et voyez ce que disent les capteurs. Rien n'est enregistré pendant la vérification. Lancez ensuite l'enregistrement.",
-      "state": {
-        "idle": "Éteints",
-        "preview": "Vérification",
-        "recording": "Enregistrement"
-      },
-      "hint": {
-        "idle": "Les capteurs sont éteints : rien n'est mesuré, rien n'est allumé et rien n'est enregistré. Vérifiez-les pour voir ce qu'ils voient ; l'enregistrement lui-même se lance depuis l'essai.",
-        "preview": "Les capteurs sont allumés pour que vous les vérifiiez : doigt bien placé, personne immobile. Ce qu'ils voient est affiché en direct ; rien n'est enregistré. Une vérification que personne n'arrête se termine d'elle-même après 15 minutes.",
-        "recording": "Un essai enregistre cet appareil : tout ce que mesurent les capteurs est enregistré. Cela s'arrête quand l'essai est arrêté."
-      }
-    },
-    "sensors": {
-      "oximeter": "Oxymètre",
-      "gsr": "Conductance cutanée",
-      "off": "éteint",
-      "noResultYet": "Mesure en cours… le premier résultat prend environ 15 s.",
-      "outOfRange": "hors plage ({mv} mV) : pas de contact avec la peau, ou le module doit être étalonné"
-    },
-    "timeline": {
-      "title": {
-        "cycle": "Le cycle de mesure",
-        "calibration": "Étalonnage",
-        "diagnosis": "Le diagnostic"
-      },
-      "took": "a pris {s} s",
-      "elapsed": "{s} sur {of} s",
-      "usually": "environ {s} s",
-      "nextResult": "prochaine fréquence cardiaque dans environ {s} s",
-      "total": "environ {s} s au total",
-      "cycleNote": "Un cycle complet, IR puis rouge, dure environ {s} s. Une fréquence cardiaque est donnée après chaque bloc IR, une SpO₂ quand un bloc IR, un rouge et un IR sont terminés.",
-      "rows": {
-        "dark_ir": "Niveau d'obscurité, avant la LED IR",
-        "ir_settling": "LED IR allumée : stabilisation du signal",
-        "ir_measuring": "LED IR allumée : mesure",
-        "result": "Fréquence cardiaque donnée",
-        "dark_red": "Niveau d'obscurité, avant la LED rouge",
-        "red_settling": "LED rouge allumée : stabilisation du signal",
-        "red_measuring": "LED rouge allumée : mesure",
-        "cal_dark": "Niveau d'obscurité des photodiodes",
-        "cal_ir": "Recherche du courant de la LED IR",
-        "cal_red": "Recherche du courant de la LED rouge"
-      }
     }
   }
 }

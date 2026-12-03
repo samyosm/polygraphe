@@ -42,7 +42,7 @@ function HeartbeatLine() {
       viewBox={`0 0 ${BEATS * 200} 120`}
       preserveAspectRatio="none"
       aria-hidden="true"
-      className="pointer-events-none absolute inset-y-0 right-0 hidden h-full w-2/5 animate-reveal xl:block"
+      className="pointer-events-none absolute inset-y-0 end-0 hidden h-full w-2/5 animate-reveal xl:block"
     >
       <path
         d={`M0,80 ${BEAT.repeat(BEATS)}`}

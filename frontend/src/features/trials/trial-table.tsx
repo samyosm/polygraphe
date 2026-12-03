@@ -10,14 +10,14 @@ export function TrialTable({ trials }: { trials: Trial[] }) {
   const describeSubject = useDescribeSubject();
 
   return (
-    <table className="w-full text-left">
+    <table className="w-full text-start">
       <thead>
         <tr className="border-b border-line-strong text-ink-muted">
-          <th className="py-3 pr-4 font-normal">{t("title")}</th>
-          <th className="hidden py-3 pr-4 font-normal md:table-cell">
+          <th className="py-3 pe-4 font-normal">{t("title")}</th>
+          <th className="hidden py-3 pe-4 font-normal md:table-cell">
             {t("subject")}
           </th>
-          <th className="py-3 pr-4 font-normal">{t("status")}</th>
+          <th className="py-3 pe-4 font-normal">{t("status")}</th>
           <th className="hidden py-3 font-normal sm:table-cell">
             {t("created")}
           </th>
@@ -29,7 +29,7 @@ export function TrialTable({ trials }: { trials: Trial[] }) {
             key={trial.id}
             className="relative border-b border-line hover:bg-layer"
           >
-            <td className="py-4 pr-4">
+            <td className="py-4 pe-4">
               {/* The link covers the whole row (see `after:`). */}
               <Link
                 href={`/trials/${trial.id}`}
@@ -38,10 +38,10 @@ export function TrialTable({ trials }: { trials: Trial[] }) {
                 {trial.title}
               </Link>
             </td>
-            <td className="hidden py-4 pr-4 text-ink-muted md:table-cell">
+            <td className="hidden py-4 pe-4 text-ink-muted md:table-cell">
               {describeSubject(trial.subject) ?? "—"}
             </td>
-            <td className="py-4 pr-4">
+            <td className="py-4 pe-4">
               <TrialStatusTag status={trial.status} />
             </td>
             <td className="hidden py-4 text-ink-muted sm:table-cell">

@@ -1,0 +1,360 @@
+{
+  "metadata": {
+    "description": "试验期间记录的生理测量数据。"
+  },
+  "header": {
+    "home": "PolyGraphe，首页",
+    "trials": "试验",
+    "language": "语言",
+    "un": "联合国",
+    "icc": "国际刑事法院",
+    "devices": "设备"
+  },
+  "hero": {
+    "eyebrow": "工程物理项目",
+    "lead": "由血氧仪改造而成的实验性测谎仪。心率、SpO₂、呼吸、出汗和皮肤电导实时记录。",
+    "madeBy": "制作者"
+  },
+  "trials": {
+    "title": "试验",
+    "new": "新建试验",
+    "emptyTitle": "暂无试验",
+    "emptyText": "创建一个试验以开始记录测量数据。",
+    "searchLabel": "搜索试验",
+    "searchPlaceholder": "按标题或受试者搜索",
+    "noMatch": "没有与“{search}”匹配的试验。",
+    "columns": {
+      "title": "标题",
+      "subject": "受试者",
+      "status": "状态",
+      "created": "创建时间"
+    },
+    "created": "创建于 {date}",
+    "back": "试验",
+    "edit": "编辑"
+  },
+  "status": {
+    "created": "未开始",
+    "recording": "记录中",
+    "paused": "已停止",
+    "completed": "已保存"
+  },
+  "subject": {
+    "age": "{age, plural, other {#岁}}"
+  },
+  "sex": {
+    "female": "女",
+    "male": "男",
+    "other": "其他"
+  },
+  "form": {
+    "newTitle": "新建试验",
+    "editTitle": "编辑试验",
+    "title": "标题",
+    "description": "描述",
+    "optional": "（可选）",
+    "subject": "受试者",
+    "name": "姓名",
+    "age": "年龄",
+    "sex": "性别",
+    "culture": "文化背景",
+    "cancel": "取消",
+    "create": "创建试验",
+    "creating": "正在创建…",
+    "save": "保存更改",
+    "saving": "正在保存…"
+  },
+  "controls": {
+    "device": "设备",
+    "waitingForDevice": "正在等待设备…",
+    "start": "开始采集数据",
+    "resume": "继续",
+    "stop": "停止",
+    "stopAndSave": "停止并保存",
+    "save": "保存"
+  },
+  "measurements": {
+    "raw": {
+      "title": "原始数据",
+      "caption": "设备发送的原样数据"
+    },
+    "processed": {
+      "title": "处理后的数据",
+      "caption": "由服务器计算"
+    },
+    "show": "显示",
+    "hide": "隐藏",
+    "waiting": "正在等待数据…",
+    "noData": "无数据。",
+    "live": "实时",
+    "connecting": "正在连接…",
+    "oximeter": {
+      "title": "血氧仪",
+      "updated": "更新于 {time}",
+      "status": {
+        "ok": "测量中",
+        "warming_up": "预热中",
+        "motion": "请保持不动",
+        "room_light": "光线过强",
+        "saturated": "信号饱和",
+        "no_finger": "未检测到手指",
+        "fault": "传感器故障",
+        "unknown": "未知"
+      },
+      "hint": {
+        "ok": "心率和 SpO₂ 有效。",
+        "warming_up": "首个心率约需 15 秒，首个 SpO₂ 约需 40 秒。",
+        "motion": "请将手指稳定放在传感器中。",
+        "room_light": "请遮盖传感器以挡住室内光线。",
+        "saturated": "请重新放置手指并遮盖传感器。",
+        "no_finger": "请将手指插入传感器。",
+        "fault": "请检查 LED 和光电二极管的接线（在设备的串口监视器中输入 diag）。"
+      },
+      "now": "当前：",
+      "noResultYet": "暂无结果：首个心率约需 15 秒，首个 SpO₂ 约需 40 秒。"
+    }
+  },
+  "kinds": {
+    "heart_rate": "心率",
+    "spo2": "SpO₂",
+    "breathing_rate": "呼吸频率",
+    "sweat": "出汗",
+    "gsr": "皮肤电导",
+    "heart_rate_stats": "心率，30 秒窗口",
+    "spo2_stats": "SpO₂，30 秒窗口",
+    "gsr_level": "皮肤电导，水平与基线",
+    "gsr_variation": "皮肤电导，相对基线的变化"
+  },
+  "fields": {
+    "value": "值",
+    "mean": "平均值",
+    "min": "最小值",
+    "max": "最大值",
+    "std": "标准差",
+    "count": "样本数",
+    "rejected": "已剔除",
+    "level": "水平",
+    "baseline": "基线",
+    "change": "变化",
+    "relative": "相对变化",
+    "conductance": "电导"
+  },
+  "errors": {
+    "titleRequired": "标题为必填项。",
+    "invalid": "部分字段无效。",
+    "conflict": "试验当前状态下无法执行此操作，或设备已被占用。",
+    "unexpected": "处理服务器返回了意外错误。",
+    "notFound": "未找到",
+    "backToTrials": "返回试验列表",
+    "genericTitle": "出了点问题",
+    "serverDown": "处理服务器是否已启动？",
+    "retry": "重试",
+    "wrongPassword": "密码错误。",
+    "unauthorized": "操作员模式已结束。请重新解锁。",
+    "deviceAbsent": "设备未连接，或不接受命令。"
+  },
+  "operator": {
+    "operator": "操作员",
+    "title": "操作员模式",
+    "hint": "创建、编辑、开始和停止试验需要此模式。观看无需任何权限。",
+    "password": "密码",
+    "unlock": "解锁",
+    "lock": "锁定",
+    "lockHint": "退出操作员模式",
+    "close": "关闭",
+    "required": "需要操作员模式。",
+    "requiredHint": "请使用右上角的挂锁解锁。"
+  },
+  "live": {
+    "title": "正在进行",
+    "device": "设备 {device}",
+    "open": "打开试验"
+  },
+  "devices": {
+    "title": "设备",
+    "lead": "已连接到服务器的测量设备。打开设备可查看其运行情况、对其进行测试并更改设置。",
+    "noneTitle": "没有已连接的设备",
+    "noneText": "请打开设备电源并确认其已连接 WiFi：它会自动出现在这里。",
+    "real": "真实设备",
+    "simulated": "模拟",
+    "back": "所有设备",
+    "connected": "已连接",
+    "disconnected": "已断开",
+    "notControllable": "此设备为模拟设备：不接受命令。",
+    "operatorHint": "所有人都可以观看。解锁操作员模式后才能控制设备。",
+    "noOximeter": "此设备没有血氧仪。",
+    "loading": "正在加载…",
+    "tabs": {
+      "monitoring": "监测",
+      "diagnosis": "诊断",
+      "configuration": "配置",
+      "console": "控制台"
+    },
+    "led": {
+      "ir": "红外",
+      "red": "红光"
+    },
+    "info": {
+      "firmware": "固件 {version}",
+      "signal": "WiFi {rssi} dBm",
+      "uptime": "已运行 {hours} 小时 {minutes} 分钟",
+      "memory": "剩余 {kb} KB"
+    },
+    "activity": {
+      "title": "当前状态",
+      "waiting": "正在等待血氧仪报告…",
+      "led": "点亮的 LED",
+      "ledOn": "板 {board}，{ma} mA",
+      "ledOff": "无",
+      "irCurrent": "红外 LED 电流",
+      "redCurrent": "红光 LED 电流",
+      "converters": "转换器",
+      "convertersOk": "两个均有响应",
+      "convertersMissing": "{missing} 无响应",
+      "stale": "已有 {seconds} 秒没有血氧仪的消息：它可能正忙或已断开。",
+      "starting": "正在启动…",
+      "calibratingDark": "校准中：测量光电二极管的暗电平",
+      "calibratingIr": "校准中：为红外 LED 寻找合适的电流",
+      "calibratingRed": "校准中：为红光 LED 寻找合适的电流",
+      "dark": "所有 LED 熄灭：在 {next} LED 之前测量暗电平",
+      "settling": "{led} LED 点亮：等待信号稳定",
+      "measuring": "{led} LED 点亮：测量中（{samples}/{target} 个样本）",
+      "stopped": "已停止：所有 LED 均已熄灭",
+      "hold": "板 {board} 的 LED 以 {ma} mA 保持点亮",
+      "diagnosing": "诊断中：{test}（第 {step} 步，共 {steps} 步）",
+      "shineLight": "请现在用光照射传感器",
+      "fault": "未在测量：光电二极管的转换器无响应。请运行诊断。",
+      "unknown": "未知活动"
+    },
+    "monitoring": {
+      "redPd": "红光光电二极管",
+      "irPd": "红外光电二极管",
+      "waveforms": "实时信号",
+      "streamNeedsOperator": "启动实时信号需要操作员模式。",
+      "light": "光强（直流）",
+      "lightHint": "单位为伏特。LED 点亮或光线照到传感器时上升；有手指时介于暗电平与饱和之间（约 3.1 V）。",
+      "pulse": "脉搏（滤波后的交流）",
+      "pulseHint": "单位为伏特。LED 切换后信号稳定下来的心跳。"
+    },
+    "controls": {
+      "title": "控制",
+      "calibrate": "校准",
+      "run": "重启循环",
+      "stop": "停止",
+      "hint": "校准会寻找 LED 电流（手指放入，传感器遮盖）。重启循环会保留这些电流。停止会熄灭所有 LED 并中断测试。",
+      "holdBoard": "要保持点亮的 LED",
+      "holdCurrent": "电流 (mA)",
+      "board": "板 {board}",
+      "hold": "保持 LED 点亮",
+      "holdHint": "以固定电流保持一个 LED 点亮，以便观察信号或检查它是否发光。重启循环以恢复测量。",
+      "needsOperator": "控制设备需要操作员模式。"
+    },
+    "diagnosis": {
+      "runAll": "运行所有测试",
+      "runAllHint": "转换器、暗电平、LED 与光电二极管、交流级：约一分钟。有无手指、是否遮盖均可（遮盖效果最好）。光照测试单独进行：需要您参与。",
+      "run": "运行",
+      "needsOperator": "运行测试需要操作员模式。",
+      "none": "尚未运行任何测试。",
+      "stop": "停止",
+      "shineHint": "使用手机手电筒，距传感器几厘米。当每个在用的光电二极管都有反应，或 15 秒后，测试结束。",
+      "results": "结果",
+      "running": "运行中…",
+      "stopped": "未完成即被中断。",
+      "summary": "{fail, plural, =0 {无问题} other {# 个问题}}，{warn, plural, =0 {无警告} other {# 个警告}}",
+      "englishNote": "判定结果来自设备，为英文。",
+      "status": {
+        "ok": "正常",
+        "warn": "警告",
+        "fail": "问题",
+        "info": "仅供参考"
+      },
+      "tests": {
+        "converters": {
+          "name": "转换器",
+          "description": "两个 ADS1115 模数转换器在 I2C 总线上是否有响应？没有它们就无法读取任何数据。"
+        },
+        "dark": {
+          "name": "黑暗中的光电二极管",
+          "description": "所有 LED 熄灭时，每块光电二极管板是否处于暗电平？可发现反接的光电二极管、漏光、放大器故障和噪声。"
+        },
+        "leds": {
+          "name": "LED 与光电二极管",
+          "description": "以三种电流依次点亮每个 LED，并观察每个光电二极管。若 LED 能改变某个光电二极管的读数，则该 LED 正常；若某个 LED 能改变光电二极管的读数，则该光电二极管正常。"
+        },
+        "ac": {
+          "name": "交流级",
+          "description": "每个光电二极管的脉搏放大器是否对光的阶跃有反应并恢复到静止？需要光线照到光电二极管上。"
+        },
+        "light": {
+          "name": "光照测试（由您照射）",
+          "description": "您用手电筒照射传感器，每个光电二极管都必须察觉到。无需依赖 LED 即可证明光电二极管正常。"
+        }
+      },
+      "matrix": {
+        "title": "哪个光电二极管能看到哪个 LED",
+        "explain": "每个 LED 依次点亮；每个单元格显示该列光电二极管板的反应，以及最大电流下的电压变化。正常的 LED 所在行有绿色单元格，正常的光电二极管所在列也有。",
+        "corner": "LED ↓   光电二极管 →",
+        "photodiode": "板 {board} 光电二极管",
+        "led": "板 {board} LED",
+        "roleOfPd": "在用：{role}",
+        "roleOfLed": "在用：{role}",
+        "absent": "无转换器",
+        "sees": "能看到",
+        "saturated": "能看到（饱和）",
+        "backwards": "下降：反接",
+        "step": "恒定阶跃：耦合",
+        "unclear": "不明确",
+        "none": "无",
+        "measuredAt": "{ma} mA 时的变化。红外光电二极管对红光不敏感：对红光 LED 无反应属正常。"
+      }
+    },
+    "configuration": {
+      "waiting": "正在等待血氧仪的设置…",
+      "sameLed": "红光和红外 LED 必须在不同的板上。",
+      "badGain": "增益必须在 1 到 1000 之间。",
+      "badSpo2": "A 必须在 50 到 150 之间，B 在 1 到 100 之间。",
+      "board": "板 {board}",
+      "intro": "哪块板负责什么。设置保存在设备中，重启后仍然保留。保存会重新校准血氧仪。",
+      "boards": "在用的板",
+      "redLed": "红光 LED",
+      "irLed": "红外 LED",
+      "redPd": "红光光电二极管",
+      "irPd": "红外光电二极管",
+      "redLedHint": "（660 nm）",
+      "irLedHint": "（940 nm）",
+      "redPdHint": "（可见红光和红外：用于 SpO₂）",
+      "irPdHint": "（带滤光：用于心率）",
+      "gains": "交流放大器增益",
+      "gainsHint": "各板脉搏放大器的增益：按现有制作，板 1 和 2 为 48，板 3 和 4 为 101。仅在电路改变时才修改。",
+      "spo2": "SpO₂ 直线",
+      "spo2Hint": "SpO₂ = A − B × R，其中 R 为测得的比值。对照商用血氧仪调整 A：A = 其读数 + B × R，取两到三人的平均值。",
+      "save": "保存",
+      "revert": "撤销更改",
+      "defaults": "恢复默认值",
+      "saveHint": "保存会把设置发送给设备，设备应用后重新校准。",
+      "needsOperator": "更改设置需要操作员模式。"
+    },
+    "console": {
+      "log": "设备日志",
+      "clear": "清除",
+      "empty": "暂无内容。",
+      "developer": "开发者",
+      "device": "板",
+      "refresh": "刷新信息",
+      "reboot": "重启",
+      "rebootConfirm": "重启设备？它会在几秒内自动重新连接。",
+      "deviceHint": "重启会重启整块板；血氧仪将重新校准。",
+      "rawCommand": "发送命令",
+      "rawHint": "固件认识的任何命令：oximeter.calibrate、oximeter.hold '{'\"board\": 1, \"ma\": 10'}'、oximeter.diagnose '{'\"tests\": [\"leds\"]'}'、reboot…",
+      "command": "命令",
+      "arguments": "参数",
+      "send": "发送",
+      "badJson": "参数必须是 JSON 对象。",
+      "accepted": "已接受",
+      "refused": "已拒绝",
+      "events": "收到的事件",
+      "filter": "显示",
+      "allEvents": "所有事件"
+    }
+  }
+}

@@ -40,7 +40,7 @@ export function TrialSearch({ initial }: { initial: string }) {
         size={16}
         aria-hidden
         className={cn(
-          "pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-ink-muted",
+          "pointer-events-none absolute top-1/2 start-4 -translate-y-1/2 text-ink-muted",
           pending && "animate-pulse",
         )}
       />
@@ -51,7 +51,7 @@ export function TrialSearch({ initial }: { initial: string }) {
         onChange={(e) => search(e.target.value)}
         placeholder={t("searchPlaceholder")}
         aria-label={t("searchLabel")}
-        className="h-12 pl-12"
+        className="h-12 ps-12"
       />
     </Form>
   );

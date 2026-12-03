@@ -113,7 +113,7 @@ function DevicePicker({
   const t = useTranslations("controls");
   if (devices.length === 0) {
     return (
-      <p className="flex h-12 items-center pr-4 text-ink-muted">
+      <p className="flex h-12 items-center pe-4 text-ink-muted">
         {t("waitingForDevice")}
       </p>
     );
