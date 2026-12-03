@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { useEffect, useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/field";
+import { SensorCheck } from "@/features/devices/acquisition";
 import type { Device, Trial } from "@/lib/api/types";
 import {
   type ActionResult,
@@ -48,6 +49,10 @@ export function TrialControls({
 
   return (
     <div className="flex flex-col gap-3">
+      {/* Before recording: is the finger well placed, is the person still? Nothing is stored. */}
+      {canStart && deviceId && (
+        <SensorCheck key={deviceId} deviceId={deviceId} />
+      )}
       <div className="flex flex-wrap items-end gap-px">
         {canStart && (
           <>

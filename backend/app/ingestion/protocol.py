@@ -8,13 +8,24 @@ Each websocket text frame is JSON, either a single message or a list of messages
 
 ``timestamp`` is optional (defaults to reception time) and may be ISO 8601 or a Unix
 epoch in seconds or milliseconds. Timestamps without a timezone are taken as UTC.
+
+A frame may also carry *events*: what the device says about itself (its state, a log, the
+results of a diagnosis), as opposed to what it measures. They are not stored; the server only
+relays them to the people watching the device::
+
+    {"event": "oximeter.state", "data": {"mode": "cycle", "phase": "ir"}, "retain": "latest"}
+
+``retain`` tells the server what to remember: ``history`` (the default) every occurrence,
+``latest`` only the most recent one, ``none`` nothing (live streams).
 """
 
+from dataclasses import dataclass, field
 from datetime import UTC, datetime
-from typing import Annotated, Self
+from typing import Annotated, Any, Literal, Self
 
 from pydantic import BaseModel, ConfigDict, Field, TypeAdapter, ValidationError, model_validator
 
+from app.control import Retain
 from app.domain import FieldValue, Measurement
 from app.domain.measurement import DEFAULT_FIELD, utc_now
 
@@ -55,15 +66,50 @@ class MeasurementMessage(BaseModel):
         )
 
 
-_Payload = TypeAdapter(MeasurementMessage | list[MeasurementMessage])
+class EventMessage(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    event: Name
+    data: dict[str, Any] = Field(default_factory=dict)
+    retain: Literal["history", "latest", "none"] = "history"
+
+
+@dataclass(frozen=True, slots=True)
+class DeviceEvent:
+    name: str
+    data: dict[str, Any]
+    retain: Retain
+
+
+@dataclass(frozen=True, slots=True)
+class ParsedFrame:
+    measurements: list[Measurement] = field(default_factory=list)
+    events: list[DeviceEvent] = field(default_factory=list)
+
+
+_Payload = TypeAdapter(MeasurementMessage | EventMessage | list[MeasurementMessage | EventMessage])
+
+
+def parse_items(
+    frame: str | bytes, device_id: str, extra_tags: dict[str, str] | None = None
+) -> ParsedFrame:
+    """Everything a frame carries: its measurements and its events."""
+    try:
+        payload = _Payload.validate_json(frame)
+    except ValidationError as exc:
+        raise ProtocolError(str(exc)) from exc
+    items = payload if isinstance(payload, list) else [payload]
+    parsed = ParsedFrame()
+    for item in items:
+        if isinstance(item, EventMessage):
+            parsed.events.append(DeviceEvent(item.event, item.data, item.retain))
+        else:
+            parsed.measurements.append(item.to_measurement(device_id, extra_tags or {}))
+    return parsed
 
 
 def parse_frame(
     frame: str | bytes, device_id: str, extra_tags: dict[str, str] | None = None
 ) -> list[Measurement]:
-    try:
-        payload = _Payload.validate_json(frame)
-    except ValidationError as exc:
-        raise ProtocolError(str(exc)) from exc
-    messages = payload if isinstance(payload, list) else [payload]
-    return [m.to_measurement(device_id, extra_tags or {}) for m in messages]
+    """The measurements of a frame (see :func:`parse_items` for the events too)."""
+    return parse_items(frame, device_id, extra_tags).measurements

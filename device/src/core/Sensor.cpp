@@ -20,3 +20,23 @@ void Sensor::loopAll(Reporter& out) {
     if (s->active_) s->loop(out);
   }
 }
+
+void Sensor::connectedAll(Reporter& out) {
+  for (Sensor* s = registered; s; s = s->next_) {
+    if (s->active_) s->connected(out);
+  }
+}
+
+bool Sensor::dispatchCommand(const char* name, JsonObjectConst args, String& error) {
+  for (Sensor* s = registered; s; s = s->next_) {
+    if (s->active_ && s->command(name, args, error)) return true;
+  }
+  error = String("unknown command: ") + name;
+  return false;
+}
+
+void Sensor::listActive(JsonArray names) {
+  for (Sensor* s = registered; s; s = s->next_) {
+    if (s->active_) names.add(String(s->name_));
+  }
+}

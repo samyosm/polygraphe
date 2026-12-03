@@ -6,11 +6,16 @@
 //   resistance   skin resistance, in Ω (idem)
 //   voltage      module output, in mV
 // Settings: GSR_* in config.h.
+//
+// Measures only while the operator has started the sensors (see core/Acquisition.h). While
+// previewing, the reading is only shown live on the website (event gsr.state); the measurements
+// above are sent, and so stored, only while recording.
 
 #include "config.h"
 
 #if GSR_ENABLED
 
+#include "core/Acquisition.h"
 #include "core/Sensor.h"
 
 namespace {
@@ -26,6 +31,16 @@ class GsrSensor : public Sensor {
   }
 
   void loop(Reporter& out) override {
+    if (!Acquisition::active()) {
+      if (wasActive_) {  // Tell the website the reading is no longer live.
+        wasActive_ = false;
+        JsonDocument off;
+        off["active"] = false;
+        out.event("gsr.state", off, Retain::Latest);
+      }
+      return;
+    }
+    wasActive_ = true;
     if (!sampling_.due()) return;
 
     const float mv = readMillivolts();
@@ -37,7 +52,8 @@ class GsrSensor : public Sensor {
       m.set("conductance", 1e6f / ohms).set("resistance", ohms);
     }
     m.set("voltage", mv).tag("sensor", "grove_gsr_v1.2");
-    out.send(m);
+    if (Acquisition::recording()) out.send(m);
+    if (live_.due()) publishLive(out, m);
   }
 
  private:
@@ -47,7 +63,20 @@ class GsrSensor : public Sensor {
     return static_cast<float>(sum) / GSR_OVERSAMPLING;
   }
 
+  // The latest reading for the website, twice a second whatever the sampling rate.
+  static void publishLive(Reporter& out, const Measurement& m) {
+    JsonDocument doc;
+    doc["active"] = true;
+    for (uint8_t i = 0; i < m.fieldCount(); ++i) {
+      const Measurement::Field& f = m.field(i);
+      doc[f.name] = f.number;
+    }
+    out.event("gsr.state", doc, Retain::Latest);
+  }
+
   Every sampling_{GSR_SAMPLE_INTERVAL_MS};
+  Every live_{500};
+  bool wasActive_ = false;
 };
 
 REGISTER_SENSOR(GsrSensor);

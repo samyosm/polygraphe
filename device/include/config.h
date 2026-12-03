@@ -21,6 +21,14 @@
 
 #define SERIAL_BAUD 115200
 
+// The board starts idle and measures only when the operator asks, from the website (see
+// core/Acquisition.h). A preview (checking the sensors, nothing stored) that nobody ends is
+// stopped after this long, so the LEDs do not stay lit on someone forever.
+#define ACQUISITION_PREVIEW_TIMEOUT_MS (15UL * 60 * 1000)
+
+// Reported to the website, to tell which firmware a board runs.
+#define FIRMWARE_VERSION "0.2.0"
+
 // Print logs on the serial port.
 #define LOG_ENABLED 1
 // Also print every measurement on the serial port (handy when working on a sensor).
@@ -97,3 +105,47 @@
 // Output voltage with nobody touching the electrodes. Turn the module's potentiometer so that it
 // reads about half the supply, then write the value you measure here (see device/README.md).
 #define GSR_CALIBRATION_MV 1650
+
+// ---------------------------------------------------------------------------------------------
+// Sensors: oximeter (heart rate + SpO2), see src/sensors/oximeter.cpp
+// ---------------------------------------------------------------------------------------------
+
+// ESP32 only: it needs two ADS1115 converters on I2C and its own FreeRTOS task.
+#if defined(ESP32)
+#define OXIMETER_ENABLED 1
+#else
+#define OXIMETER_ENABLED 0
+#endif
+
+// Four identical breadboard "boards", each with an LED driver and a photodiode receiver, read by
+// two ADS1115 converters: board 1-2 on OXIMETER_ADS_A, board 3-4 on OXIMETER_ADS_B.
+// Pins taken by the oximeter: the other sensors must not use them.
+#define OXIMETER_PIN_SET 4  // LED current setpoint (PWM), shared by all four boards.
+#define OXIMETER_PIN_LED_1 16  // Enable of board 1's LED. Only one LED may be on at a time.
+#define OXIMETER_PIN_LED_2 17
+#define OXIMETER_PIN_LED_3 18
+#define OXIMETER_PIN_LED_4 19
+#define OXIMETER_PIN_SDA 21
+#define OXIMETER_PIN_SCL 22
+#define OXIMETER_ADS_A 0x48
+#define OXIMETER_ADS_B 0x4A
+
+// Which board does what, by default (editable from the website). Check against the wiring.
+#define OXIMETER_RED_LED_BOARD 1  // LED driver that powers the red LED (660 nm).
+#define OXIMETER_IR_LED_BOARD 3   // LED driver that powers the IR LED (940 nm).
+#define OXIMETER_RED_PD_BOARD 1   // Red (broadband) photodiode: used for SpO2.
+#define OXIMETER_IR_PD_BOARD 3    // IR (visible-filtered) photodiode: used for heart rate.
+// AC amplifier gain of each board, index = board number (index 0 unused).
+#define OXIMETER_GAIN {0, 48, 48, 101, 101}
+
+// SpO2 = A - B * R. A can be tuned against a commercial oximeter (A = its reading + B * R,
+// averaged over 2-3 people). These are only the defaults: all of this is editable from the
+// website (Devices page), which saves it in the board's flash.
+#define OXIMETER_SPO2_A 110
+#define OXIMETER_SPO2_B 25
+
+// The measurement runs in its own task so the slow, blocking ADS1115 reads never stall the WiFi
+// uplink, which stays on the Arduino loop (core 1). Priority 2: above the loop, below WiFi.
+#define OXIMETER_TASK_CORE 0
+#define OXIMETER_TASK_PRIORITY 2
+#define OXIMETER_TASK_STACK 10240

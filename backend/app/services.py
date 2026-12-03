@@ -8,6 +8,7 @@ from datetime import timedelta
 from app.auth import OperatorAuth
 from app.bus import MeasurementBus
 from app.config import Settings
+from app.control import AcquisitionService, DeviceHub
 from app.ingestion import DataSource, DeviceRegistry, IngestionService
 from app.ingestion.dummy import DummySource, default_generators
 from app.processing import ProcessingEngine, default_processors
@@ -30,6 +31,8 @@ class Services:
     measurements: MeasurementRepository
     trial_repository: TrialRepository
     devices: DeviceRegistry
+    hub: DeviceHub
+    acquisition: AcquisitionService
     ingestion: IngestionService
     engine: ProcessingEngine
     trials: TrialService
@@ -42,17 +45,23 @@ class Services:
         measurements = PublishingRepository(build_measurement_repository(settings), bus)
         trial_repository = build_trial_repository(settings)
         devices = DeviceRegistry()
+        hub = DeviceHub()
         engine = ProcessingEngine(measurements, default_processors())
         bus.subscribe(engine.on_measurements)
+        # The trials say which devices must be measuring; the service tells the devices.
+        acquisition = AcquisitionService(hub, lambda device_id: trials.recording_trial(device_id))
+        trials = TrialService(trial_repository, measurements, bus, acquisition=acquisition)
         return cls(
             settings=settings,
             bus=bus,
             measurements=measurements,
             trial_repository=trial_repository,
             devices=devices,
+            hub=hub,
             ingestion=IngestionService(measurements, devices),
             engine=engine,
-            trials=TrialService(trial_repository, measurements, bus),
+            trials=trials,
+            acquisition=acquisition,
             operator_auth=OperatorAuth(
                 password=settings.operator_password.get_secret_value(),
                 secret_key=settings.secret_key.get_secret_value(),
@@ -71,6 +80,7 @@ class Services:
         await self.measurements.start()
         await self.trial_repository.start()
         await self.trials.start()
+        await self.acquisition.start()
         await self.engine.start()
         for source in self.background_sources():
             logger.info("Starting background source %r", source)
@@ -81,6 +91,7 @@ class Services:
             task.cancel()
         await asyncio.gather(*self._background, return_exceptions=True)
         self._background.clear()
+        await self.acquisition.stop()
         await self.engine.stop()
         await self.trial_repository.close()
         await self.measurements.close()

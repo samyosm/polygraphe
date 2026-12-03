@@ -85,11 +85,48 @@ Each text frame is one JSON message or a JSON array of messages:
 
 - `type`: any name (`[A-Za-z0-9_.-]`). Unknown types are stored too, so the firmware can
   send new data before the server knows what to do with it.
-- `value` **or** `fields`: a single value, or several named values.
+- `value` **or** `fields`: a single value, or several named values. A value is a number, a boolean or
+  a string (e.g. `{"type": "oximeter_status", "fields": {"status": "no_finger", "hr_valid": false}}`);
+  only numbers are charted by the interface.
 - `timestamp` (optional): ISO 8601 or Unix epoch in s/ms. Defaults to the time the frame arrives.
 - `tags` (optional): string metadata, e.g. `{"sensor": "max30102"}`.
 
 Invalid frames are skipped. The server answers with `{"status": "error", "detail": ...}` and keeps the connection open.
+
+## Devices: events and commands
+
+Besides measurements, a device and the website talk to each other through the server, over the
+same device websocket.
+
+**Events** (device → server) are what a device says about itself, as opposed to what it
+measures: its state, a log line, the results of a test, a live signal. A frame may mix them with
+measurements:
+
+```json
+{"event": "oximeter.state", "data": {"mode": "cycle", "phase": "ir"}, "retain": "latest"}
+```
+
+They are not stored in the database. The server (`app/control/hub.py`) keeps what `retain` asks
+for (`history`, the default: every occurrence, up to 400; `latest`: only the last one; `none`:
+nothing, for live streams) and relays each event to the watchers of the device.
+
+**Commands** (website → device) are forwarded to the device's websocket as
+`{"command": "oximeter.diagnose", "id": "ab12cd34", "args": {...}}`. The device answers with an
+`ack` event (`id`, `command`, `ok`, `error`) and then reports what it does through its events.
+
+**Who decides when a device measures.** A device boots idle and measures only when told to
+(`acquisition.set`). A trial starting its recording tells its device to *record*; stopping,
+pausing or completing the trial tells it to go *idle* (`app/control/acquisition.py`). Because a
+device can reboot or reconnect, what it reports (`device.acquisition`) is also checked against
+the trials whenever it connects or changes: a trial records it but it is not recording, it is told
+to record; it records for no trial, it is told to go idle. A device only *previewing* (the operator
+checking the sensors) is left alone.
+
+| Endpoint | |
+| --- | --- |
+| `WS /devices/{id}/live` | A `snapshot` first (latest state and recent history), then every `event` and `connection` change. Open to everyone. |
+| `POST /devices/{id}/commands` | `{"command": name, "args": {...}}`, operator only. `202` with the command id; `404` if the device is not connected or takes no commands (the simulator). |
+| `GET /devices` | Connected devices, with `controllable`. |
 
 ## Extending
 

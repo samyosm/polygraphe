@@ -44,6 +44,8 @@
   --color-tag-blue-ink: #0043ce;
   --color-tag-green-bg: #a7f0ba;
   --color-tag-green-ink: #0e6027;
+  --color-warning-bg: #fcf4d6;
+  --color-warning-ink: #8e6a00;
 
   /* Categorical data-visualisation palette, in the recommended order. */
   --color-chart-1: #6929c4;

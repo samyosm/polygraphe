@@ -1,23 +1,33 @@
 import type { Measurement, Stage } from "@/lib/api/types";
+import { Emitter } from "@/lib/emitter";
+
+/**
+ * Kinds that describe a device's state (text and flags) rather than measure something: only
+ * the latest message is kept, and they are never charted.
+ */
+export const STATE_KINDS: ReadonlySet<string> = new Set(["oximeter_status"]);
 
 /** Longer silences than this (s) are drawn as gaps, e.g. between two recording periods. */
 const GAP_SECONDS = 10;
 
-type Listener = () => void;
+export interface DeviceState {
+  /** Unix seconds. */
+  time: number;
+  fields: Measurement["fields"];
+}
 
-class Emitter {
-  private listeners = new Set<Listener>();
+/** The latest message of each state kind. */
+export class StateStore extends Emitter {
+  private states = new Map<string, DeviceState>();
 
-  /** Arrow function so it can be passed around unbound (e.g. to useSyncExternalStore). */
-  subscribe = (listener: Listener) => {
-    this.listeners.add(listener);
-    return () => {
-      this.listeners.delete(listener);
-    };
-  };
+  /** The same object until a newer message replaces it, as useSyncExternalStore requires. */
+  get = (kind: string) => this.states.get(kind);
 
-  protected emit() {
-    for (const listener of this.listeners) listener();
+  set(kind: string, state: DeviceState) {
+    const current = this.states.get(kind);
+    if (current && state.time <= current.time) return;
+    this.states.set(kind, state);
+    this.emit();
   }
 }
 
@@ -34,6 +44,8 @@ export class Series extends Emitter {
   constructor(
     readonly stage: Stage,
     readonly kind: string,
+    /** Oldest points are dropped beyond this many (a live waveform runs for hours). */
+    private readonly maxPoints = Number.POSITIVE_INFINITY,
   ) {
     super();
   }
@@ -45,8 +57,17 @@ export class Series extends Emitter {
     if (last !== undefined && time - last > GAP_SECONDS)
       this.pushRow((last + time) / 2, {});
     this.pushRow(time, values);
+    this.trim();
     this.emit();
     return true;
+  }
+
+  /** In chunks, so the cost of dropping the oldest points is not paid on every append. */
+  private trim() {
+    const excess = this.times.length - this.maxPoints;
+    if (excess < this.maxPoints / 4) return;
+    this.times.splice(0, excess);
+    for (const column of this.columns.values()) column.splice(0, excess);
   }
 
   column(field: string): readonly (number | null)[] {
@@ -74,6 +95,7 @@ const seriesKey = (stage: Stage, kind: string) => `${stage}/${kind}`;
 
 /** Every series of a trial. Notifies subscribers only when a new series appears. */
 export class MeasurementStore extends Emitter {
+  readonly states = new StateStore();
   private series = new Map<string, Series>();
   private list: readonly Series[] = [];
   /** Original ISO timestamp of the newest point, to resume a live feed without losing precision. */
@@ -89,13 +111,20 @@ export class MeasurementStore extends Emitter {
 
   add(measurement: Measurement) {
     const time = Date.parse(measurement.timestamp) / 1000;
-    const values = numericFields(measurement.fields);
-    if (Number.isNaN(time) || Object.keys(values).length === 0) return;
+    if (Number.isNaN(time)) return;
 
-    const appended = this.getOrCreate(
-      measurement.stage,
-      measurement.kind,
-    ).append(time, values);
+    let appended: boolean;
+    if (STATE_KINDS.has(measurement.kind)) {
+      this.states.set(measurement.kind, { time, fields: measurement.fields });
+      appended = true;
+    } else {
+      const values = numericFields(measurement.fields);
+      if (Object.keys(values).length === 0) return;
+      appended = this.getOrCreate(measurement.stage, measurement.kind).append(
+        time,
+        values,
+      );
+    }
     if (appended && time > this.latestTime) {
       this.latestTime = time;
       this.latestTimestamp = measurement.timestamp;

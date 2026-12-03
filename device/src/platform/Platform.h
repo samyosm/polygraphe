@@ -28,6 +28,8 @@ String chipId();
 void wifiBegin(const char* ssid, const char* password, const char* hostname);
 bool wifiConnected();
 String localIp();
+// Signal strength of the WiFi network, in dBm (about -50 is excellent, -80 is poor).
+int wifiRssi();
 
 // Voltage on an analog pin, in millivolts.
 uint32_t readMillivolts(uint8_t pin);

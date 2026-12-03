@@ -21,7 +21,8 @@ interface KindConfig {
  */
 const KINDS: Record<string, KindConfig> = {
   heart_rate: { unit: "bpm" },
-  spo2: { unit: "%" },
+  // The ratio R is also sent, but is not a percentage.
+  spo2: { unit: "%", fields: ["value"] },
   breathing_rate: { unit: "/min" },
   sweat: {},
   // Resistance and voltage are also stored, but on the same axis they dwarf conductance.

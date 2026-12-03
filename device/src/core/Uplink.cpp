@@ -1,6 +1,7 @@
 #include "core/Uplink.h"
 
 #include "core/Log.h"
+#include "core/Sensor.h"
 #include "platform/Platform.h"
 
 namespace {
@@ -16,6 +17,7 @@ void logMeasurement(const Measurement& m) {
       case Measurement::Field::Kind::Number: line += String(f.number, 3); break;
       case Measurement::Field::Kind::Integer: line += String(static_cast<long>(f.integer)); break;
       case Measurement::Field::Kind::Boolean: line += f.boolean ? "true" : "false"; break;
+      case Measurement::Field::Kind::Text: line += f.text; break;
     }
   }
   LOG("%s", line.c_str());
@@ -81,6 +83,7 @@ void Uplink::send(const Measurement& m) {
       case Measurement::Field::Kind::Number: fields[f.name] = f.number; break;
       case Measurement::Field::Kind::Integer: fields[f.name] = f.integer; break;
       case Measurement::Field::Kind::Boolean: fields[f.name] = f.boolean; break;
+      case Measurement::Field::Kind::Text: fields[f.name] = f.text; break;
     }
   }
   if (m.tagCount() > 0) {
@@ -92,6 +95,32 @@ void Uplink::send(const Measurement& m) {
   if (timestamp) message["timestamp"] = timestamp;
 
   if (batch_.size() >= UPLINK_MAX_BATCH) flush();
+}
+
+void Uplink::event(const char* name, const JsonDocument& data, Retain retain) {
+  // Events describe the present: no point keeping them for later, unlike measurements.
+  if (!socket_.isConnected()) return;
+  JsonObject message = batch_.add<JsonObject>();
+  message["event"] = name;
+  message["data"] = data;  // A copy: `data` may go away right after.
+  if (retain == Retain::Latest) message["retain"] = "latest";
+  else if (retain == Retain::None) message["retain"] = "none";
+  if (batch_.size() >= UPLINK_MAX_BATCH) flush();
+}
+
+void Uplink::onCommand(JsonVariantConst message) {
+  const String id = message["id"] | "";
+  const String name = message["command"] | "";
+  String error;
+  const bool found = Sensor::dispatchCommand(name.c_str(), message["args"].as<JsonObjectConst>(), error);
+  LOG("Command %s: %s", name.c_str(), error.isEmpty() ? "ok" : error.c_str());
+
+  JsonDocument ack;
+  ack["id"] = id;
+  ack["command"] = name;
+  ack["ok"] = found && error.isEmpty();
+  if (!error.isEmpty()) ack["error"] = error;
+  event("ack", ack, Retain::None);
 }
 
 void Uplink::flush() {
@@ -106,6 +135,7 @@ void Uplink::onEvent(WStype_t type, uint8_t* payload, size_t length) {
   switch (type) {
     case WStype_CONNECTED:
       LOG("Server: connected");
+      Sensor::connectedAll(*this);
       if (dropped_ > 0) {
         LOG("Server: %lu measurements dropped while disconnected", static_cast<unsigned long>(dropped_));
         dropped_ = 0;
@@ -117,10 +147,12 @@ void Uplink::onEvent(WStype_t type, uint8_t* payload, size_t length) {
       batch_.clear();
       break;
     case WStype_TEXT: {
-      // The server only talks to report invalid frames: {"status": "error", "detail": ...}.
+      // The server sends {"command": ..., "id": ..., "args": {...}} to control the device, and
+      // {"status": "error", "detail": ...} to report an invalid frame.
       JsonDocument reply;
-      if (deserializeJson(reply, payload, length) == DeserializationError::Ok &&
-          reply["status"] == "error") {
+      if (deserializeJson(reply, payload, length) != DeserializationError::Ok) break;
+      if (reply["command"].is<const char*>()) onCommand(reply);
+      else if (reply["status"] == "error") {
         LOG("Server rejected a frame: %s", reply["detail"].as<const char*>());
       }
       break;

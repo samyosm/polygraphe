@@ -11,6 +11,8 @@ SPO2 = "spo2"
 BREATHING_RATE = "breathing_rate"
 SWEAT = "sweat"
 GSR = "gsr"
+# Not measurements: what a device says about its own state (text fields), for the interface.
+OXIMETER_STATUS = "oximeter_status"
 
 # Processed kinds, produced by processors.
 HEART_RATE_STATS = "heart_rate_stats"

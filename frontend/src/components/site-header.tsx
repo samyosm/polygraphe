@@ -34,6 +34,12 @@ export async function SiteHeader() {
         </Link>
 
         <div className="flex items-center gap-3 sm:gap-6">
+          <Link
+            href="/devices"
+            className="text-sm outline-none hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus"
+          >
+            {t("devices")}
+          </Link>
           <div className="flex items-center gap-3 sm:gap-4">
             {logos.map((logo) => (
               <Image

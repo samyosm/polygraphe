@@ -8,7 +8,7 @@ import type { FieldDisplay } from "./kinds";
 import type { Series } from "./store";
 
 const HEIGHT = 180;
-/** While live, the chart follows the last LIVE_WINDOW_S seconds. */
+/** While live, the chart follows the last LIVE_WINDOW_S seconds (unless told otherwise). */
 const LIVE_WINDOW_S = 120;
 const formatTime = uPlot.fmtDate("{HH}:{mm}:{ss}");
 
@@ -17,13 +17,21 @@ interface Props {
   fields: FieldDisplay[];
   centered?: number;
   live: boolean;
+  /** Seconds shown while live. Default: two minutes. */
+  windowSeconds?: number;
 }
 
 /**
  * uPlot is used imperatively: data goes from the store to the canvas without going
  * through React, at most once per animation frame.
  */
-export function TimeSeriesChart({ series, fields, centered, live }: Props) {
+export function TimeSeriesChart({
+  series,
+  fields,
+  centered,
+  live,
+  windowSeconds = LIVE_WINDOW_S,
+}: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const plotRef = useRef<uPlot>(null);
   const liveRef = useRef(live);
@@ -43,6 +51,7 @@ export function TimeSeriesChart({ series, fields, centered, live }: Props) {
       readChartTheme(container),
       liveRef,
       centered,
+      windowSeconds,
     );
     const plot = new uPlot(options, data(), container);
     plotRef.current = plot;
@@ -66,7 +75,7 @@ export function TimeSeriesChart({ series, fields, centered, live }: Props) {
       plot.destroy();
       plotRef.current = null;
     };
-  }, [series, fields, centered]);
+  }, [series, fields, centered, windowSeconds]);
 
   // Switching between following the live window and showing everything.
   useEffect(() => {
@@ -85,7 +94,8 @@ function buildOptions(
   fields: FieldDisplay[],
   theme: ChartTheme,
   liveRef: { current: boolean },
-  centered?: number,
+  centered: number | undefined,
+  windowSeconds: number,
 ): uPlot.Options {
   const axis: uPlot.Axis = {
     stroke: theme.axis,
@@ -104,9 +114,9 @@ function buildOptions(
         range: (_, min, max) => {
           if (min == null || max == null) {
             const now = Date.now() / 1000;
-            return [now - LIVE_WINDOW_S, now];
+            return [now - windowSeconds, now];
           }
-          return liveRef.current ? [max - LIVE_WINDOW_S, max] : [min, max];
+          return liveRef.current ? [max - windowSeconds, max] : [min, max];
         },
       },
       ...(centered !== undefined && {

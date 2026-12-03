@@ -27,6 +27,8 @@ bool wifiConnected() { return WiFi.status() == WL_CONNECTED; }
 
 String localIp() { return WiFi.localIP().toString(); }
 
+int wifiRssi() { return WiFi.RSSI(); }
+
 uint32_t readMillivolts(uint8_t pin) {
   // Calibrated by the core, 0 to about 3.1 V with the default attenuation.
   return analogReadMilliVolts(pin);

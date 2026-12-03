@@ -1,6 +1,7 @@
 #pragma once
 
 #include <Arduino.h>
+#include <ArduinoJson.h>
 
 #include "config.h"
 #include "core/Every.h"
@@ -27,9 +28,26 @@ class Sensor {
   // to run at a given rate.
   virtual void loop(Reporter& out) = 0;
 
-  // Used by main.cpp.
+  // Called each time the connection to the server is (re)established: publish whatever the
+  // website needs to know right away (current state, settings).
+  virtual void connected(Reporter& out) { (void)out; }
+
+  // A command sent from the website, run on the main loop like loop(): return quickly (queue the
+  // work for a task if it is slow). Return false if the command is not one of this sensor's.
+  // Otherwise return true, and set `error` if it was refused (bad arguments, busy...).
+  virtual bool command(const char* name, JsonObjectConst args, String& error) {
+    (void)name; (void)args; (void)error;
+    return false;
+  }
+
+  // Used by main.cpp and the uplink.
   static void startAll();
   static void loopAll(Reporter& out);
+  static void connectedAll(Reporter& out);
+  // Hands a command to the sensors. Fills `error` if nobody knows it or it was refused.
+  static bool dispatchCommand(const char* name, JsonObjectConst args, String& error);
+  // Names of the sensors that started.
+  static void listActive(JsonArray names);
 
  private:
   const char* name_;

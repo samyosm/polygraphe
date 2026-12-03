@@ -65,6 +65,7 @@ export default async function TrialPage({ params }: PageProps<"/trials/[id]">) {
         initial={measurements}
         live={trial.status === "recording"}
         recordingSince={openSegment?.started_at}
+        deviceId={openSegment?.device_id}
       />
     </Container>
   );

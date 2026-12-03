@@ -27,6 +27,8 @@ bool wifiConnected() { return WiFi.status() == WL_CONNECTED; }
 
 String localIp() { return WiFi.localIP().toString(); }
 
+int wifiRssi() { return WiFi.RSSI(); }
+
 uint32_t readMillivolts(uint8_t pin) {
   // A0 is the only analog input: 10 bits over ESP8266_ADC_FULL_SCALE_MV.
   return static_cast<uint32_t>(analogRead(pin)) * ESP8266_ADC_FULL_SCALE_MV / 1023;

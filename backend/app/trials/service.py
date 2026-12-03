@@ -1,6 +1,7 @@
 import asyncio
 from collections.abc import AsyncIterator, Callable
 from datetime import datetime, timedelta
+from typing import Protocol
 
 from app.broadcast import Broadcaster
 from app.bus import MeasurementBus, StagedMeasurement
@@ -21,6 +22,14 @@ class DeviceBusyError(Exception):
     """The device is already being recorded by another trial."""
 
 
+class DeviceAcquisition(Protocol):
+    """Starts and stops the measuring of a device, as trials start and stop recording it."""
+
+    async def record(self, device_id: str) -> None: ...
+
+    async def release(self, device_id: str) -> None: ...
+
+
 class TrialService:
     """Trial use cases, and access to the measurements recorded during a trial."""
 
@@ -30,7 +39,9 @@ class TrialService:
         measurements: MeasurementRepository,
         bus: MeasurementBus,
         clock: Callable[[], datetime] = utc_now,
+        acquisition: DeviceAcquisition | None = None,
     ) -> None:
+        self._acquisition = acquisition
         self._trials = trials
         self._measurements = measurements
         self._bus = bus
@@ -45,6 +56,10 @@ class TrialService:
         for trial in await self._trials.find(status=TrialStatus.RECORDING):
             if device := trial.recording_device:
                 self._recording[device] = trial.id
+
+    def recording_trial(self, device_id: str) -> str | None:
+        """The id of the trial recording this device, if any."""
+        return self._recording.get(device_id)
 
     # --- Use cases -------------------------------------------------------------------
 
@@ -84,6 +99,8 @@ class TrialService:
             trial.start(device_id, self._clock())
             await self._save(trial)
             self._recording[device_id] = trial.id
+            if self._acquisition:
+                await self._acquisition.record(device_id)
             return trial
 
     async def stop_recording(self, trial_id: str) -> Trial:
@@ -102,6 +119,8 @@ class TrialService:
             await self._save(trial)
             if device is not None:
                 self._recording.pop(device, None)
+                if self._acquisition:
+                    await self._acquisition.release(device)
             return trial
 
     async def _save(self, trial: Trial) -> None:

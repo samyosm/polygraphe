@@ -8,6 +8,7 @@ import type { Measurement, Stage } from "@/lib/api/types";
 import type { SocketStatus } from "@/lib/use-reconnecting-socket";
 import { ChartCard } from "./chart-card";
 import { compareKinds, STAGES } from "./kinds";
+import { OximeterStatus } from "./oximeter-status";
 import { MeasurementStore, type Series } from "./store";
 import { useLiveFeed } from "./use-live-feed";
 
@@ -21,6 +22,8 @@ interface Props {
   live: boolean;
   /** Start of the current recording period, where the live feed starts on an empty trial. */
   recordingSince?: string;
+  /** The device being recorded, to show what it is doing while the trial is live. */
+  deviceId?: string;
 }
 
 /**
@@ -32,6 +35,7 @@ export function MeasurementBoard({
   initial,
   live,
   recordingSince,
+  deviceId,
 }: Props) {
   const t = useTranslations("measurements");
   const [store] = useState(() => new MeasurementStore(initial));
@@ -44,6 +48,7 @@ export function MeasurementBoard({
 
   return (
     <div className="flex flex-col gap-12">
+      <OximeterStatus store={store} deviceId={live ? deviceId : undefined} />
       {STAGES.map((stage, index) => (
         <StageSection
           key={stage}

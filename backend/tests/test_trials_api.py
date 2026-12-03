@@ -44,7 +44,9 @@ def test_devices_lists_connected_devices(client):
     with client.websocket_connect(f"/ws/devices/esp32?token={TOKEN}") as ws:
         ws.send_text("{}")
         ws.receive_json()
-        assert client.get("/devices").json() == [{"id": "esp32", "source": "websocket"}]
+        assert client.get("/devices").json() == [
+            {"id": "esp32", "source": "websocket", "controllable": True}
+        ]
 
 
 def test_live_feed_streams_only_while_recording(client):

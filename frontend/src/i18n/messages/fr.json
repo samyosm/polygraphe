@@ -7,7 +7,8 @@
     "trials": "Essais",
     "language": "Langue",
     "un": "Organisation des Nations unies",
-    "icc": "Cour pénale internationale"
+    "icc": "Cour pénale internationale",
+    "devices": "Appareils"
   },
   "hero": {
     "eyebrow": "Projet de génie physique",
@@ -86,7 +87,32 @@
     "waiting": "En attente de données…",
     "noData": "Aucune donnée.",
     "live": "En direct",
-    "connecting": "Connexion…"
+    "connecting": "Connexion…",
+    "oximeter": {
+      "title": "Oxymètre",
+      "updated": "Mis à jour à {time}",
+      "status": {
+        "ok": "Mesure en cours",
+        "warming_up": "Démarrage",
+        "motion": "Ne bougez pas",
+        "room_light": "Trop de lumière",
+        "saturated": "Signal saturé",
+        "no_finger": "Pas de doigt",
+        "fault": "Défaut du capteur",
+        "unknown": "Inconnu"
+      },
+      "hint": {
+        "ok": "La fréquence cardiaque et la SpO₂ sont valides.",
+        "warming_up": "La première fréquence cardiaque prend environ 15 s, la première SpO₂ environ 40 s.",
+        "motion": "Gardez le doigt immobile dans le capteur.",
+        "room_light": "Couvrez le capteur pour bloquer la lumière ambiante.",
+        "saturated": "Replacez le doigt et couvrez le capteur.",
+        "no_finger": "Insérez un doigt dans le capteur.",
+        "fault": "Vérifiez le câblage des LED et des photodiodes (tapez diag dans le moniteur série de l'appareil)."
+      },
+      "now": "Maintenant :",
+      "noResultYet": "Pas encore de résultat : la première fréquence cardiaque prend environ 15 s, la première SpO₂ environ 40 s."
+    }
   },
   "kinds": {
     "heart_rate": "Fréquence cardiaque",
@@ -124,7 +150,8 @@
     "serverDown": "Le serveur de traitement est-il démarré ?",
     "retry": "Réessayer",
     "wrongPassword": "Mot de passe incorrect.",
-    "unauthorized": "Le mode opérateur a expiré. Déverrouillez-le à nouveau."
+    "unauthorized": "Le mode opérateur a expiré. Déverrouillez-le à nouveau.",
+    "deviceAbsent": "L'appareil n'est pas connecté, ou ne reçoit aucune commande."
   },
   "operator": {
     "operator": "Opérateur",
@@ -142,5 +169,243 @@
     "title": "En direct",
     "device": "Appareil {device}",
     "open": "Ouvrir l'essai"
+  },
+  "devices": {
+    "title": "Appareils",
+    "lead": "Les appareils de mesure connectés au serveur. Ouvrez-en un pour voir ce qu'il fait, lui faire passer des tests et changer ses réglages.",
+    "noneTitle": "Aucun appareil connecté",
+    "noneText": "Allumez l'appareil et vérifiez qu'il atteint le WiFi : il apparaît ici tout seul.",
+    "real": "Appareil réel",
+    "simulated": "Simulé",
+    "back": "Tous les appareils",
+    "connected": "Connecté",
+    "disconnected": "Déconnecté",
+    "notControllable": "Cet appareil est simulé : il ne reçoit aucune commande.",
+    "operatorHint": "La consultation est ouverte à tous. Déverrouillez le mode opérateur pour contrôler l'appareil.",
+    "noOximeter": "Cet appareil n'a pas d'oxymètre.",
+    "loading": "Chargement…",
+    "tabs": {
+      "monitoring": "Suivi",
+      "diagnosis": "Diagnostic",
+      "configuration": "Configuration",
+      "console": "Console"
+    },
+    "led": {
+      "ir": "IR",
+      "red": "rouge"
+    },
+    "info": {
+      "firmware": "micrologiciel {version}",
+      "signal": "WiFi {rssi} dBm",
+      "uptime": "allumé depuis {hours} h {minutes} min",
+      "memory": "{kb} Ko libres"
+    },
+    "activity": {
+      "title": "En ce moment",
+      "waiting": "En attente de l'oxymètre…",
+      "led": "LED allumée",
+      "ledOn": "carte {board}, {ma} mA",
+      "ledOff": "aucune",
+      "irCurrent": "Courant de la LED IR",
+      "redCurrent": "Courant de la LED rouge",
+      "converters": "Convertisseurs",
+      "convertersOk": "les deux répondent",
+      "convertersMissing": "{missing} ne répond pas",
+      "stale": "Pas de nouvelles de l'oxymètre depuis {seconds} s : il est peut-être occupé ou déconnecté.",
+      "starting": "Démarrage…",
+      "calibratingDark": "Étalonnage : mesure du niveau d'obscurité des photodiodes",
+      "calibratingIr": "Étalonnage : recherche du bon courant pour la LED IR",
+      "calibratingRed": "Étalonnage : recherche du bon courant pour la LED rouge",
+      "dark": "Toutes les LED éteintes : mesure de l'obscurité avant la LED {next}",
+      "settling": "LED {led} allumée : attente de la stabilisation du signal",
+      "measuring": "LED {led} allumée : mesure en cours ({samples} échantillons sur {target})",
+      "stopped": "Arrêté : toutes les LED sont éteintes",
+      "hold": "LED de la carte {board} maintenue allumée à {ma} mA",
+      "diagnosing": "Diagnostic : {test} (étape {step} sur {steps})",
+      "shineLight": "Éclairez le capteur maintenant",
+      "fault": "Pas de mesure : les convertisseurs des photodiodes ne répondent pas. Lancez le diagnostic.",
+      "unknown": "Activité inconnue",
+      "idle": "Au repos : les capteurs sont éteints. Vérifiez-les ou lancez un enregistrement pour commencer."
+    },
+    "monitoring": {
+      "redPd": "Photodiode rouge",
+      "irPd": "Photodiode IR",
+      "waveforms": "Signaux en direct",
+      "streamNeedsOperator": "Démarrer les signaux en direct demande le mode opérateur.",
+      "light": "Niveau de lumière (DC)",
+      "lightHint": "En volts. Monte quand une LED est allumée ou que de la lumière atteint le capteur ; avec un doigt, il se situe entre l'obscurité et la saturation (environ 3,1 V).",
+      "pulse": "Pouls (AC filtré)",
+      "pulseHint": "En volts. Le battement du cœur, une fois le signal stabilisé après un changement de LED."
+    },
+    "controls": {
+      "title": "Commandes",
+      "calibrate": "Étalonner",
+      "run": "Relancer le cycle",
+      "stop": "Arrêter",
+      "hint": "Étalonner cherche les courants des LED (doigt en place, capteur couvert). Relancer le cycle les conserve. Arrêter éteint toutes les LED et interrompt un test.",
+      "holdBoard": "LED à maintenir allumée",
+      "holdCurrent": "Courant (mA)",
+      "board": "Carte {board}",
+      "hold": "Maintenir la LED allumée",
+      "holdHint": "Garde une LED allumée à courant fixe, pour observer les signaux ou vérifier qu'elle s'allume. Relancez le cycle pour reprendre la mesure.",
+      "needsOperator": "Contrôler l'appareil demande le mode opérateur."
+    },
+    "diagnosis": {
+      "runAll": "Lancer tous les tests",
+      "runAllHint": "Convertisseurs, obscurité, LED et photodiodes, étages AC : environ une minute. Fonctionne avec ou sans doigt, capteur couvert ou non (couvert, c'est mieux). Le test de lumière est à part : vous y participez.",
+      "run": "Lancer",
+      "needsOperator": "Lancer des tests demande le mode opérateur.",
+      "none": "Aucun test n'a encore été lancé.",
+      "stop": "Arrêter",
+      "shineHint": "Utilisez la lampe d'un téléphone à quelques centimètres du capteur. Le test se termine quand chaque photodiode utilisée a réagi, ou après 15 secondes.",
+      "results": "Résultats",
+      "running": "En cours…",
+      "stopped": "Interrompu avant la fin.",
+      "summary": "{fail, plural, =0 {Aucun problème} one {# problème} other {# problèmes}}, {warn, plural, =0 {aucun avertissement} one {# avertissement} other {# avertissements}}",
+      "englishNote": "Les verdicts viennent de l'appareil, en anglais.",
+      "status": {
+        "ok": "Fonctionne",
+        "warn": "Avertissement",
+        "fail": "Problème",
+        "info": "Pour information"
+      },
+      "tests": {
+        "converters": {
+          "name": "Convertisseurs",
+          "description": "Les deux convertisseurs analogique-numérique ADS1115 répondent-ils sur le bus I2C ? Rien ne peut être lu sans eux."
+        },
+        "dark": {
+          "name": "Photodiodes dans le noir",
+          "description": "Toutes LED éteintes, chaque carte de photodiode est-elle à son niveau d'obscurité ? Repère les photodiodes à l'envers, les fuites de lumière, les pannes d'amplificateur et le bruit."
+        },
+        "leds": {
+          "name": "LED et photodiodes",
+          "description": "Allume chaque LED à trois courants et observe chaque photodiode. Une LED fonctionne si elle change la lecture d'une photodiode ; une photodiode fonctionne si une LED la change."
+        },
+        "ac": {
+          "name": "Étages AC",
+          "description": "L'amplificateur de pouls de chaque photodiode réagit-il à un échelon de lumière et revient-il au repos ? Demande que de la lumière atteigne la photodiode."
+        },
+        "light": {
+          "name": "Test de lumière (vous éclairez)",
+          "description": "Vous éclairez le capteur avec une lampe et chaque photodiode doit le remarquer. Prouve qu'une photodiode fonctionne sans passer par les LED."
+        }
+      },
+      "matrix": {
+        "title": "Quelle photodiode voit quelle LED",
+        "explain": "Chaque LED a été allumée tour à tour ; chaque case montre comment la carte de photodiode de la colonne a réagi, avec la variation en volts au courant le plus élevé. Une LED qui fonctionne a une case verte dans sa ligne, une photodiode qui fonctionne dans sa colonne.",
+        "corner": "LED ↓   photodiode →",
+        "photodiode": "Photodiode carte {board}",
+        "led": "LED carte {board}",
+        "roleOfPd": "utilisée : {role}",
+        "roleOfLed": "utilisée : {role}",
+        "absent": "pas de convertisseur",
+        "sees": "la voit",
+        "saturated": "la voit (saturée)",
+        "backwards": "baisse : à l'envers",
+        "step": "échelon constant : couplage",
+        "unclear": "peu clair",
+        "none": "rien",
+        "measuredAt": "Variation à {ma} mA. La photodiode IR est aveugle au rouge : l'absence de réaction à la LED rouge est normale."
+      }
+    },
+    "configuration": {
+      "waiting": "En attente des réglages de l'oxymètre…",
+      "sameLed": "Les LED rouge et IR doivent être sur des cartes différentes.",
+      "badGain": "Les gains doivent être compris entre 1 et 1000.",
+      "badSpo2": "A doit être entre 50 et 150, B entre 1 et 100.",
+      "board": "Carte {board}",
+      "intro": "Quelle carte fait quoi. C'est enregistré dans l'appareil et conservé au redémarrage. Enregistrer relance l'étalonnage de l'oxymètre.",
+      "boards": "Cartes utilisées",
+      "redLed": "LED rouge",
+      "irLed": "LED IR",
+      "redPd": "Photodiode rouge",
+      "irPd": "Photodiode IR",
+      "redLedHint": "(660 nm)",
+      "irLedHint": "(940 nm)",
+      "redPdHint": "(voit le rouge et l'IR : sert à la SpO₂)",
+      "irPdHint": "(filtrée : sert à la fréquence cardiaque)",
+      "gains": "Gain de l'amplificateur AC",
+      "gainsHint": "Le gain de l'amplificateur de pouls de chaque carte : 48 pour les cartes 1 et 2, 101 pour les cartes 3 et 4 telles que construites. À modifier seulement si le circuit a changé.",
+      "spo2": "Droite de la SpO₂",
+      "spo2Hint": "SpO₂ = A − B × R, où R est le rapport mesuré. Ajustez A avec un oxymètre du commerce : A = sa valeur + B × R, en moyenne sur deux ou trois personnes.",
+      "save": "Enregistrer",
+      "revert": "Annuler les changements",
+      "defaults": "Valeurs par défaut",
+      "saveHint": "Enregistrer envoie les réglages à l'appareil, qui les applique et relance l'étalonnage.",
+      "needsOperator": "Modifier les réglages demande le mode opérateur."
+    },
+    "console": {
+      "log": "Journal de l'appareil",
+      "clear": "Effacer",
+      "empty": "Rien pour l'instant.",
+      "developer": "Développeur",
+      "device": "Carte",
+      "refresh": "Actualiser les infos",
+      "reboot": "Redémarrer",
+      "rebootConfirm": "Redémarrer l'appareil ? Il se reconnecte tout seul en quelques secondes.",
+      "deviceHint": "Redémarrer relance toute la carte ; l'oxymètre s'étalonne de nouveau.",
+      "rawCommand": "Envoyer une commande",
+      "rawHint": "N'importe quelle commande connue du micrologiciel : oximeter.calibrate, oximeter.hold {\"board\": 1, \"ma\": 10}, oximeter.diagnose {\"tests\": [\"leds\"]}, reboot…",
+      "command": "Commande",
+      "arguments": "Arguments",
+      "send": "Envoyer",
+      "badJson": "Les arguments doivent être un objet JSON.",
+      "accepted": "acceptée",
+      "refused": "refusée",
+      "events": "Événements reçus",
+      "filter": "Afficher",
+      "allEvents": "Tous les événements"
+    },
+    "acquisition": {
+      "title": "Capteurs",
+      "check": "Vérifier les capteurs",
+      "stopCheck": "Arrêter la vérification",
+      "needsOperator": "Lancer une vérification demande le mode opérateur.",
+      "checkTitle": "Vérifier les capteurs",
+      "checkHint": "Avant d'enregistrer, assurez-vous que le doigt est bien placé et que la personne ne bouge pas, et voyez ce que disent les capteurs. Rien n'est enregistré pendant la vérification. Lancez ensuite l'enregistrement.",
+      "state": {
+        "idle": "Éteints",
+        "preview": "Vérification",
+        "recording": "Enregistrement"
+      },
+      "hint": {
+        "idle": "Les capteurs sont éteints : rien n'est mesuré, rien n'est allumé et rien n'est enregistré. Vérifiez-les pour voir ce qu'ils voient ; l'enregistrement lui-même se lance depuis l'essai.",
+        "preview": "Les capteurs sont allumés pour que vous les vérifiiez : doigt bien placé, personne immobile. Ce qu'ils voient est affiché en direct ; rien n'est enregistré. Une vérification que personne n'arrête se termine d'elle-même après 15 minutes.",
+        "recording": "Un essai enregistre cet appareil : tout ce que mesurent les capteurs est enregistré. Cela s'arrête quand l'essai est arrêté."
+      }
+    },
+    "sensors": {
+      "oximeter": "Oxymètre",
+      "gsr": "Conductance cutanée",
+      "off": "éteint",
+      "noResultYet": "Mesure en cours… le premier résultat prend environ 15 s.",
+      "outOfRange": "hors plage ({mv} mV) : pas de contact avec la peau, ou le module doit être étalonné"
+    },
+    "timeline": {
+      "title": {
+        "cycle": "Le cycle de mesure",
+        "calibration": "Étalonnage",
+        "diagnosis": "Le diagnostic"
+      },
+      "took": "a pris {s} s",
+      "elapsed": "{s} sur {of} s",
+      "usually": "environ {s} s",
+      "nextResult": "prochaine fréquence cardiaque dans environ {s} s",
+      "total": "environ {s} s au total",
+      "cycleNote": "Un cycle complet, IR puis rouge, dure environ {s} s. Une fréquence cardiaque est donnée après chaque bloc IR, une SpO₂ quand un bloc IR, un rouge et un IR sont terminés.",
+      "rows": {
+        "dark_ir": "Niveau d'obscurité, avant la LED IR",
+        "ir_settling": "LED IR allumée : stabilisation du signal",
+        "ir_measuring": "LED IR allumée : mesure",
+        "result": "Fréquence cardiaque donnée",
+        "dark_red": "Niveau d'obscurité, avant la LED rouge",
+        "red_settling": "LED rouge allumée : stabilisation du signal",
+        "red_measuring": "LED rouge allumée : mesure",
+        "cal_dark": "Niveau d'obscurité des photodiodes",
+        "cal_ir": "Recherche du courant de la LED IR",
+        "cal_red": "Recherche du courant de la LED rouge"
+      }
+    }
   }
 }

@@ -7,7 +7,8 @@
     "trials": "Trials",
     "language": "Language",
     "un": "United Nations",
-    "icc": "International Criminal Court"
+    "icc": "International Criminal Court",
+    "devices": "Devices"
   },
   "hero": {
     "eyebrow": "Engineering physics project",
@@ -86,7 +87,32 @@
     "waiting": "Waiting for data…",
     "noData": "No data.",
     "live": "Live",
-    "connecting": "Connecting…"
+    "connecting": "Connecting…",
+    "oximeter": {
+      "title": "Oximeter",
+      "updated": "Updated {time}",
+      "status": {
+        "ok": "Measuring",
+        "warming_up": "Warming up",
+        "motion": "Keep still",
+        "room_light": "Too much light",
+        "saturated": "Signal saturated",
+        "no_finger": "No finger",
+        "fault": "Sensor fault",
+        "unknown": "Unknown"
+      },
+      "hint": {
+        "ok": "Heart rate and SpO₂ are valid.",
+        "warming_up": "The first heart rate takes about 15 s, the first SpO₂ about 40 s.",
+        "motion": "Keep the finger still in the sensor.",
+        "room_light": "Cover the sensor to block the room light.",
+        "saturated": "Reposition the finger and cover the sensor.",
+        "no_finger": "Insert a finger in the sensor.",
+        "fault": "Check the LED and photodiode wiring (type diag in the device's serial monitor)."
+      },
+      "now": "Now:",
+      "noResultYet": "No result yet: the first heart rate takes about 15 s, the first SpO₂ about 40 s."
+    }
   },
   "kinds": {
     "heart_rate": "Heart rate",
@@ -124,7 +150,8 @@
     "serverDown": "Is the processing server running?",
     "retry": "Try again",
     "wrongPassword": "Wrong password.",
-    "unauthorized": "Operator mode has ended. Unlock it again."
+    "unauthorized": "Operator mode has ended. Unlock it again.",
+    "deviceAbsent": "The device is not connected, or takes no commands."
   },
   "operator": {
     "operator": "Operator",
@@ -142,5 +169,243 @@
     "title": "Live now",
     "device": "Device {device}",
     "open": "Open trial"
+  },
+  "devices": {
+    "title": "Devices",
+    "lead": "The measuring devices connected to the server. Open one to watch what it does, run tests on it and change its settings.",
+    "noneTitle": "No device connected",
+    "noneText": "Power the device and make sure it reaches the WiFi: it appears here by itself.",
+    "real": "Real device",
+    "simulated": "Simulated",
+    "back": "All devices",
+    "connected": "Connected",
+    "disconnected": "Disconnected",
+    "notControllable": "This device is simulated: it takes no commands.",
+    "operatorHint": "Watching is open to everyone. Unlock operator mode to control the device.",
+    "noOximeter": "This device has no oximeter.",
+    "loading": "Loading…",
+    "tabs": {
+      "monitoring": "Monitoring",
+      "diagnosis": "Diagnosis",
+      "configuration": "Configuration",
+      "console": "Console"
+    },
+    "led": {
+      "ir": "IR",
+      "red": "red"
+    },
+    "info": {
+      "firmware": "firmware {version}",
+      "signal": "WiFi {rssi} dBm",
+      "uptime": "up {hours} h {minutes} min",
+      "memory": "{kb} KB free"
+    },
+    "activity": {
+      "title": "Right now",
+      "waiting": "Waiting for the oximeter to report…",
+      "led": "LED on",
+      "ledOn": "board {board}, {ma} mA",
+      "ledOff": "none",
+      "irCurrent": "IR LED current",
+      "redCurrent": "Red LED current",
+      "converters": "Converters",
+      "convertersOk": "both answer",
+      "convertersMissing": "{missing} not answering",
+      "stale": "No news from the oximeter for {seconds} s: it may be busy or disconnected.",
+      "starting": "Starting up…",
+      "calibratingDark": "Calibrating: measuring the dark level of the photodiodes",
+      "calibratingIr": "Calibrating: finding the right current for the IR LED",
+      "calibratingRed": "Calibrating: finding the right current for the red LED",
+      "dark": "All LEDs off: measuring the dark level before the {next} LED",
+      "settling": "{Led} LED on: waiting for the signal to settle",
+      "measuring": "{Led} LED on: measuring ({samples} of {target} samples)",
+      "stopped": "Stopped: all LEDs are off",
+      "hold": "Holding the LED of board {board} on at {ma} mA",
+      "diagnosing": "Diagnosing: {test} (step {step} of {steps})",
+      "shineLight": "Shine a light on the sensor now",
+      "fault": "Not measuring: the photodiode converters do not answer. Run the diagnosis.",
+      "unknown": "Unknown activity",
+      "idle": "Idle: the sensors are off. Check them or start a recording to begin."
+    },
+    "monitoring": {
+      "redPd": "Red photodiode",
+      "irPd": "IR photodiode",
+      "waveforms": "Live signals",
+      "streamNeedsOperator": "Starting the live signals needs operator mode.",
+      "light": "Light level (DC)",
+      "lightHint": "Volts. Rises when a LED is on or light reaches the sensor; with a finger it sits between the dark level and saturation (about 3.1 V).",
+      "pulse": "Pulse (filtered AC)",
+      "pulseHint": "Volts. The heartbeat, once the signal has settled after a LED switch."
+    },
+    "controls": {
+      "title": "Controls",
+      "calibrate": "Calibrate",
+      "run": "Restart the cycle",
+      "stop": "Stop",
+      "hint": "Calibrate finds the LED currents (finger in, sensor covered). Restart the cycle keeps them. Stop turns every LED off and interrupts a test.",
+      "holdBoard": "LED to hold on",
+      "holdCurrent": "Current (mA)",
+      "board": "Board {board}",
+      "hold": "Hold the LED on",
+      "holdHint": "Keeps one LED on at a fixed current, to look at the signals or check it lights. Restart the cycle to resume measuring.",
+      "needsOperator": "Controlling the device needs operator mode."
+    },
+    "diagnosis": {
+      "runAll": "Run all tests",
+      "runAllHint": "Converters, dark level, LEDs and photodiodes, AC stages: about a minute. Works with or without a finger, covered or not (covered is best). The light test is separate: you take part in it.",
+      "run": "Run",
+      "needsOperator": "Running tests needs operator mode.",
+      "none": "No test has been run yet.",
+      "stop": "Stop",
+      "shineHint": "Use a phone flashlight a few centimetres from the sensor. The test ends when every photodiode in use has reacted, or after 15 seconds.",
+      "results": "Results",
+      "running": "Running…",
+      "stopped": "Stopped before the end.",
+      "summary": "{fail, plural, =0 {No problem} one {# problem} other {# problems}}, {warn, plural, =0 {no warning} one {# warning} other {# warnings}}",
+      "englishNote": "The verdicts come from the device, in English.",
+      "status": {
+        "ok": "Works",
+        "warn": "Warning",
+        "fail": "Problem",
+        "info": "For information"
+      },
+      "tests": {
+        "converters": {
+          "name": "Converters",
+          "description": "Do the two ADS1115 analog-to-digital converters answer on the I2C bus? Nothing can be read without them."
+        },
+        "dark": {
+          "name": "Photodiodes in the dark",
+          "description": "With every LED off, is each photodiode board at its dark level? Finds backwards photodiodes, light leaks, amplifier faults and noise."
+        },
+        "leds": {
+          "name": "LEDs and photodiodes",
+          "description": "Turns each LED on at three currents and watches every photodiode. A LED works if it changes a photodiode's reading; a photodiode works if some LED changes it."
+        },
+        "ac": {
+          "name": "AC stages",
+          "description": "Does the pulse amplifier of each photodiode react to a light step and come back to rest? Needs light to reach the photodiode."
+        },
+        "light": {
+          "name": "Light test (you shine a light)",
+          "description": "You shine a flashlight on the sensor and each photodiode must notice it. Proves a photodiode works without relying on the LEDs."
+        }
+      },
+      "matrix": {
+        "title": "Which photodiode sees which LED",
+        "explain": "Each LED was turned on in turn; each cell shows how the photodiode board in that column reacted, with the change in volts at the highest current. A working LED has a green cell in its row, a working photodiode in its column.",
+        "corner": "LED ↓   photodiode →",
+        "photodiode": "Board {board} photodiode",
+        "led": "Board {board} LED",
+        "roleOfPd": "in use: {role}",
+        "roleOfLed": "in use: {role}",
+        "absent": "no converter",
+        "sees": "sees it",
+        "saturated": "sees it (saturated)",
+        "backwards": "goes down: backwards",
+        "step": "constant step: coupling",
+        "unclear": "unclear",
+        "none": "nothing",
+        "measuredAt": "Change at {ma} mA. The IR photodiode is blind to red light: no reaction to the red LED is normal."
+      }
+    },
+    "configuration": {
+      "waiting": "Waiting for the oximeter's settings…",
+      "sameLed": "The red and IR LEDs need different boards.",
+      "badGain": "Gains must be between 1 and 1000.",
+      "badSpo2": "A must be between 50 and 150, B between 1 and 100.",
+      "board": "Board {board}",
+      "intro": "Which board does what. This is saved on the device and kept when it restarts. Saving recalibrates the oximeter.",
+      "boards": "Boards in use",
+      "redLed": "Red LED",
+      "irLed": "IR LED",
+      "redPd": "Red photodiode",
+      "irPd": "IR photodiode",
+      "redLedHint": "(660 nm)",
+      "irLedHint": "(940 nm)",
+      "redPdHint": "(sees red and IR: used for SpO₂)",
+      "irPdHint": "(filtered: used for heart rate)",
+      "gains": "AC amplifier gain",
+      "gainsHint": "The gain of the pulse amplifier of each board: 48 for boards 1 and 2, 101 for boards 3 and 4 as built. Change it only if the circuit changed.",
+      "spo2": "SpO₂ line",
+      "spo2Hint": "SpO₂ = A − B × R, where R is the measured ratio. Tune A against a commercial oximeter: A = its reading + B × R, averaged over two or three people.",
+      "save": "Save",
+      "revert": "Undo changes",
+      "defaults": "Back to defaults",
+      "saveHint": "Saving sends the settings to the device, which applies them and recalibrates.",
+      "needsOperator": "Changing settings needs operator mode."
+    },
+    "console": {
+      "log": "Device log",
+      "clear": "Clear",
+      "empty": "Nothing yet.",
+      "developer": "Developer",
+      "device": "Board",
+      "refresh": "Refresh info",
+      "reboot": "Reboot",
+      "rebootConfirm": "Reboot the device? It reconnects by itself in a few seconds.",
+      "deviceHint": "Reboot restarts the whole board; the oximeter calibrates again.",
+      "rawCommand": "Send a command",
+      "rawHint": "Any command the firmware knows: oximeter.calibrate, oximeter.hold {\"board\": 1, \"ma\": 10}, oximeter.diagnose {\"tests\": [\"leds\"]}, reboot…",
+      "command": "Command",
+      "arguments": "Arguments",
+      "send": "Send",
+      "badJson": "The arguments must be a JSON object.",
+      "accepted": "accepted",
+      "refused": "refused",
+      "events": "Events received",
+      "filter": "Show",
+      "allEvents": "All events"
+    },
+    "acquisition": {
+      "title": "Sensors",
+      "check": "Check the sensors",
+      "stopCheck": "Stop the check",
+      "needsOperator": "Starting a check needs operator mode.",
+      "checkTitle": "Check the sensors",
+      "checkHint": "Before recording, make sure the finger is well placed and the person is still, and see what the sensors say. Nothing is stored during the check. Then start the recording.",
+      "state": {
+        "idle": "Off",
+        "preview": "Checking",
+        "recording": "Recording"
+      },
+      "hint": {
+        "idle": "The sensors are off: nothing is measured, nothing is lit and nothing is stored. Check them to see what they see; the recording itself is started from the trial.",
+        "preview": "The sensors are on so you can check them: the finger well placed, the person still. What they see is shown live; nothing is stored. A check nobody stops ends by itself after 15 minutes.",
+        "recording": "A trial is recording this device: everything the sensors measure is stored. It stops when the trial is stopped."
+      }
+    },
+    "sensors": {
+      "oximeter": "Oximeter",
+      "gsr": "Skin conductance",
+      "off": "off",
+      "noResultYet": "Measuring… the first result takes about 15 s.",
+      "outOfRange": "out of range ({mv} mV): no skin contact, or the module needs calibrating"
+    },
+    "timeline": {
+      "title": {
+        "cycle": "The measuring cycle",
+        "calibration": "Calibration",
+        "diagnosis": "The diagnosis"
+      },
+      "took": "took {s} s",
+      "elapsed": "{s} of {of} s",
+      "usually": "about {s} s",
+      "nextResult": "next heart rate in about {s} s",
+      "total": "about {s} s in all",
+      "cycleNote": "One full cycle, IR then red, takes about {s} s. A heart rate is reported after every IR block, a SpO₂ once an IR, a red and an IR block are done.",
+      "rows": {
+        "dark_ir": "Dark level, before the IR LED",
+        "ir_settling": "IR LED on: letting the signal settle",
+        "ir_measuring": "IR LED on: measuring",
+        "result": "Heart rate reported",
+        "dark_red": "Dark level, before the red LED",
+        "red_settling": "Red LED on: letting the signal settle",
+        "red_measuring": "Red LED on: measuring",
+        "cal_dark": "Dark level of the photodiodes",
+        "cal_ir": "Finding the IR LED current",
+        "cal_red": "Finding the red LED current"
+      }
+    }
   }
 }

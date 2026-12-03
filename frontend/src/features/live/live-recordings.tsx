@@ -49,6 +49,7 @@ function LiveRecording({ trial }: { trial: Trial }) {
         initial={[]}
         live
         recordingSince={segment?.started_at}
+        deviceId={trial.recording_device ?? undefined}
       />
     </article>
   );

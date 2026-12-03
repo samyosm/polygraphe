@@ -65,6 +65,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/devices/{device_id}/commands": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Send Command
+         * @description Ask a connected device to do something (diagnose, calibrate, change a setting...).
+         *
+         *     The device answers with an ``ack`` event, then reports what it does through its events.
+         */
+        post: operations["send_command_devices__device_id__commands_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/trials": {
         parameters: {
             query?: never;
@@ -176,12 +198,31 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** CommandIn */
+        CommandIn: {
+            /** Command */
+            command: string;
+            /** Args */
+            args?: {
+                [key: string]: unknown;
+            };
+        };
+        /** CommandOut */
+        CommandOut: {
+            /** Id */
+            id: string;
+        };
         /** DeviceOut */
         DeviceOut: {
             /** Id */
             id: string;
             /** Source */
             source: string;
+            /**
+             * Controllable
+             * @default false
+             */
+            controllable: boolean;
         };
         FieldValue: number | boolean | string;
         /** HTTPValidationError */
@@ -422,6 +463,43 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DeviceOut"][];
+                };
+            };
+        };
+    };
+    send_command_devices__device_id__commands_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                device_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CommandIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommandOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

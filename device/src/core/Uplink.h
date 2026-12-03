@@ -16,10 +16,12 @@ class Uplink : public Reporter {
   void begin();
   void loop();
   void send(const Measurement& measurement) override;
+  void event(const char* name, const JsonDocument& data, Retain retain) override;
 
  private:
   void flush();
   void onEvent(WStype_t type, uint8_t* payload, size_t length);
+  void onCommand(JsonVariantConst message);
 
   WebSocketsClient socket_;
   JsonDocument batch_;

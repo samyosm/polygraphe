@@ -122,7 +122,10 @@ def _group_records(records: Iterable[FluxRecord]) -> list[Measurement]:
             )
         )
         key = (record.get_measurement(), record.values[DEVICE_TAG], record.get_time(), tags)
-        grouped[key][record.get_field()] = record.get_value()
+        value = record.get_value()
+        # Influx gives an empty text field back as null, and a field is never null otherwise:
+        # it can only have been an empty string (e.g. the reason of a status that is "ok").
+        grouped[key][record.get_field()] = "" if value is None else value
 
     measurements = [
         Measurement(kind=kind, device_id=device, fields=fields, timestamp=ts, tags=dict(tags))

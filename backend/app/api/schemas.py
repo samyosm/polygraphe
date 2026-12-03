@@ -1,7 +1,7 @@
 """HTTP/WebSocket representations. Kept apart from the domain so the API can evolve alone."""
 
 from datetime import datetime
-from typing import Annotated, Self
+from typing import Annotated, Any, Self
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
@@ -103,10 +103,22 @@ class MeasurementOut(BaseModel):
 class DeviceOut(BaseModel):
     id: str
     source: str
+    controllable: bool = False
+    """Whether it accepts commands (a real device, not a simulator)."""
 
     @classmethod
-    def from_domain(cls, device: ConnectedDevice) -> Self:
-        return cls(id=device.id, source=device.source)
+    def from_domain(cls, device: ConnectedDevice, controllable: bool = False) -> Self:
+        return cls(id=device.id, source=device.source, controllable=controllable)
+
+
+class CommandIn(BaseModel):
+    command: Annotated[str, StringConstraints(pattern=r"^[A-Za-z0-9_.-]{1,64}$")]
+    args: dict[str, Any] = Field(default_factory=dict)
+
+
+class CommandOut(BaseModel):
+    id: str
+    """Repeated in the device's ``ack`` event."""
 
 
 class OperatorSignIn(BaseModel):

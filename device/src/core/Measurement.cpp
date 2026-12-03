@@ -12,6 +12,11 @@ Measurement& Measurement::set(const char* name, bool value) {
   return *this;
 }
 
+Measurement& Measurement::set(const char* name, const char* value) {
+  if (Field* f = add(name, Field::Kind::Text)) f->text = value;
+  return *this;
+}
+
 Measurement& Measurement::setInteger(const char* name, long long value) {
   if (Field* f = add(name, Field::Kind::Integer)) f->integer = value;
   return *this;

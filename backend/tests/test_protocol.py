@@ -26,6 +26,27 @@ def test_batch_message():
     assert [m.kind for m in parse_frame(frame, "dev")] == ["spo2", "heart_rate"]
 
 
+def test_oximeter_frames_with_text_and_boolean_fields():
+    # What the firmware sends after one result block (device/src/sensors/oximeter.cpp).
+    frame = (
+        '[{"type": "heart_rate", "fields": {"value": 91.0}, "tags": {"sensor": "oximeter"}},'
+        ' {"type": "spo2", "fields": {"value": 93.4, "ratio": 0.661, "calibrated": false}},'
+        ' {"type": "oximeter_status", "fields": {"status": "motion", "reason": "keep still",'
+        ' "hr_valid": true, "spo2_valid": false, "calibrated": false}}]'
+    )
+    heart_rate, spo2, status = parse_frame(frame, "dev")
+    assert heart_rate.fields["value"] == 91.0
+    assert spo2.fields["calibrated"] is False
+    assert status.kind == "oximeter_status"
+    assert dict(status.fields) == {
+        "status": "motion",
+        "reason": "keep still",
+        "hr_valid": True,
+        "spo2_valid": False,
+        "calibrated": False,
+    }
+
+
 @pytest.mark.parametrize(
     "frame",
     [
