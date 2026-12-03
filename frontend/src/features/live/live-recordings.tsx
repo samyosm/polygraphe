@@ -30,7 +30,7 @@ function LiveRecording({ trial }: { trial: Trial }) {
   ];
 
   return (
-    <article className="flex flex-col gap-6 border-l-2 border-tag-red-ink pl-4 md:pl-6">
+    <article className="flex flex-col gap-6 border-s-2 border-tag-red-ink ps-4 md:ps-6">
       <header className="flex flex-col gap-2">
         <div className="flex flex-wrap items-center gap-3">
           <Link

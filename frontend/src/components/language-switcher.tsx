@@ -26,7 +26,7 @@ export function LanguageSwitcher() {
         value={locale}
         disabled={pending}
         onChange={(e) => startTransition(() => setLocale(e.target.value))}
-        className="cursor-pointer appearance-none bg-transparent pr-5 text-sm text-ink outline-none"
+        className="cursor-pointer appearance-none bg-transparent pe-5 text-sm text-ink outline-none"
       >
         {locales.map((value) => (
           <option key={value} value={value} lang={value}>
@@ -37,7 +37,7 @@ export function LanguageSwitcher() {
       <ChevronDown
         size={16}
         aria-hidden
-        className="pointer-events-none absolute right-2"
+        className="pointer-events-none absolute end-2"
       />
     </label>
   );

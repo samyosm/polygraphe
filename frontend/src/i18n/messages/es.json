@@ -1,0 +1,360 @@
+{
+  "metadata": {
+    "description": "Mediciones fisiológicas registradas durante los ensayos."
+  },
+  "header": {
+    "home": "PolyGraphe, inicio",
+    "trials": "Ensayos",
+    "language": "Idioma",
+    "un": "Naciones Unidas",
+    "icc": "Corte Penal Internacional",
+    "devices": "Dispositivos"
+  },
+  "hero": {
+    "eyebrow": "Proyecto de ingeniería física",
+    "lead": "Un oxímetro convertido en detector de mentiras experimental. Frecuencia cardíaca, SpO₂, respiración, sudoración y conductancia de la piel, registradas en directo.",
+    "madeBy": "Realizado por"
+  },
+  "trials": {
+    "title": "Ensayos",
+    "new": "Nuevo ensayo",
+    "emptyTitle": "Aún no hay ensayos",
+    "emptyText": "Cree un ensayo para empezar a registrar mediciones.",
+    "searchLabel": "Buscar ensayos",
+    "searchPlaceholder": "Buscar por título o sujeto",
+    "noMatch": "Ningún ensayo coincide con «{search}».",
+    "columns": {
+      "title": "Título",
+      "subject": "Sujeto",
+      "status": "Estado",
+      "created": "Creado"
+    },
+    "created": "Creado el {date}",
+    "back": "Ensayos",
+    "edit": "Editar"
+  },
+  "status": {
+    "created": "No iniciado",
+    "recording": "Grabando",
+    "paused": "Detenido",
+    "completed": "Guardado"
+  },
+  "subject": {
+    "age": "{age, plural, one {# año} other {# años}}"
+  },
+  "sex": {
+    "female": "Mujer",
+    "male": "Hombre",
+    "other": "Otro"
+  },
+  "form": {
+    "newTitle": "Nuevo ensayo",
+    "editTitle": "Editar el ensayo",
+    "title": "Título",
+    "description": "Descripción",
+    "optional": "(opcional)",
+    "subject": "Sujeto",
+    "name": "Nombre",
+    "age": "Edad",
+    "sex": "Sexo",
+    "culture": "Cultura",
+    "cancel": "Cancelar",
+    "create": "Crear el ensayo",
+    "creating": "Creando…",
+    "save": "Guardar los cambios",
+    "saving": "Guardando…"
+  },
+  "controls": {
+    "device": "Dispositivo",
+    "waitingForDevice": "Esperando un dispositivo…",
+    "start": "Iniciar la adquisición",
+    "resume": "Reanudar",
+    "stop": "Detener",
+    "stopAndSave": "Detener y guardar",
+    "save": "Guardar"
+  },
+  "measurements": {
+    "raw": {
+      "title": "Datos brutos",
+      "caption": "Tal como los envía el dispositivo"
+    },
+    "processed": {
+      "title": "Datos procesados",
+      "caption": "Calculados por el servidor"
+    },
+    "show": "Mostrar",
+    "hide": "Ocultar",
+    "waiting": "Esperando datos…",
+    "noData": "Sin datos.",
+    "live": "En directo",
+    "connecting": "Conectando…",
+    "oximeter": {
+      "title": "Oxímetro",
+      "updated": "Actualizado a las {time}",
+      "status": {
+        "ok": "Midiendo",
+        "warming_up": "Arrancando",
+        "motion": "No se mueva",
+        "room_light": "Demasiada luz",
+        "saturated": "Señal saturada",
+        "no_finger": "Sin dedo",
+        "fault": "Fallo del sensor",
+        "unknown": "Desconocido"
+      },
+      "hint": {
+        "ok": "La frecuencia cardíaca y la SpO₂ son válidas.",
+        "warming_up": "La primera frecuencia cardíaca tarda unos 15 s y la primera SpO₂ unos 40 s.",
+        "motion": "Mantenga el dedo inmóvil en el sensor.",
+        "room_light": "Cubra el sensor para bloquear la luz ambiente.",
+        "saturated": "Recoloque el dedo y cubra el sensor.",
+        "no_finger": "Introduzca un dedo en el sensor.",
+        "fault": "Compruebe el cableado de los LED y los fotodiodos (escriba diag en el monitor serie del dispositivo)."
+      },
+      "now": "Ahora:",
+      "noResultYet": "Aún no hay resultado: la primera frecuencia cardíaca tarda unos 15 s y la primera SpO₂ unos 40 s."
+    }
+  },
+  "kinds": {
+    "heart_rate": "Frecuencia cardíaca",
+    "spo2": "SpO₂",
+    "breathing_rate": "Frecuencia respiratoria",
+    "sweat": "Sudoración",
+    "gsr": "Conductancia de la piel",
+    "heart_rate_stats": "Frecuencia cardíaca, ventana de 30 s",
+    "spo2_stats": "SpO₂, ventana de 30 s",
+    "gsr_level": "Conductancia de la piel, nivel y línea base",
+    "gsr_variation": "Conductancia de la piel, variación respecto a la línea base"
+  },
+  "fields": {
+    "value": "Valor",
+    "mean": "Media",
+    "min": "Mín.",
+    "max": "Máx.",
+    "std": "Desviación típica",
+    "count": "Muestras",
+    "rejected": "Rechazadas",
+    "level": "Nivel",
+    "baseline": "Línea base",
+    "change": "Variación",
+    "relative": "Variación relativa",
+    "conductance": "Conductancia"
+  },
+  "errors": {
+    "titleRequired": "El título es obligatorio.",
+    "invalid": "Algunos campos no son válidos.",
+    "conflict": "Esta acción no es posible en el estado actual del ensayo, o el dispositivo ya está en uso.",
+    "unexpected": "El servidor de procesamiento ha devuelto un error inesperado.",
+    "notFound": "No encontrado",
+    "backToTrials": "Volver a los ensayos",
+    "genericTitle": "Ha ocurrido un error",
+    "serverDown": "¿Está en marcha el servidor de procesamiento?",
+    "retry": "Reintentar",
+    "wrongPassword": "Contraseña incorrecta.",
+    "unauthorized": "El modo operador ha terminado. Vuelva a desbloquearlo.",
+    "deviceAbsent": "El dispositivo no está conectado o no acepta comandos."
+  },
+  "operator": {
+    "operator": "Operador",
+    "title": "Modo operador",
+    "hint": "Necesario para crear, editar, iniciar y detener ensayos. Para observar no hace falta nada.",
+    "password": "Contraseña",
+    "unlock": "Desbloquear",
+    "lock": "Bloquear",
+    "lockHint": "Salir del modo operador",
+    "close": "Cerrar",
+    "required": "Se necesita el modo operador.",
+    "requiredHint": "Desbloquéelo con el candado de la esquina superior derecha."
+  },
+  "live": {
+    "title": "En directo ahora",
+    "device": "Dispositivo {device}",
+    "open": "Abrir el ensayo"
+  },
+  "devices": {
+    "title": "Dispositivos",
+    "lead": "Los dispositivos de medición conectados al servidor. Abra uno para ver lo que hace, ejecutarle pruebas y cambiar sus ajustes.",
+    "noneTitle": "Ningún dispositivo conectado",
+    "noneText": "Encienda el dispositivo y compruebe que llega al WiFi: aparecerá aquí solo.",
+    "real": "Dispositivo real",
+    "simulated": "Simulado",
+    "back": "Todos los dispositivos",
+    "connected": "Conectado",
+    "disconnected": "Desconectado",
+    "notControllable": "Este dispositivo es simulado: no acepta comandos.",
+    "operatorHint": "Observar está abierto a todos. Desbloquee el modo operador para controlar el dispositivo.",
+    "noOximeter": "Este dispositivo no tiene oxímetro.",
+    "loading": "Cargando…",
+    "tabs": {
+      "monitoring": "Monitorización",
+      "diagnosis": "Diagnóstico",
+      "configuration": "Configuración",
+      "console": "Consola"
+    },
+    "led": {
+      "ir": "IR",
+      "red": "rojo"
+    },
+    "info": {
+      "firmware": "firmware {version}",
+      "signal": "WiFi {rssi} dBm",
+      "uptime": "encendido desde hace {hours} h {minutes} min",
+      "memory": "{kb} KB libres"
+    },
+    "activity": {
+      "title": "Ahora mismo",
+      "waiting": "Esperando el informe del oxímetro…",
+      "led": "LED encendido",
+      "ledOn": "placa {board}, {ma} mA",
+      "ledOff": "ninguno",
+      "irCurrent": "Corriente del LED IR",
+      "redCurrent": "Corriente del LED rojo",
+      "converters": "Conversores",
+      "convertersOk": "ambos responden",
+      "convertersMissing": "{missing} no responde",
+      "stale": "Sin noticias del oxímetro desde hace {seconds} s: puede estar ocupado o desconectado.",
+      "starting": "Arrancando…",
+      "calibratingDark": "Calibrando: medición del nivel de oscuridad de los fotodiodos",
+      "calibratingIr": "Calibrando: búsqueda de la corriente adecuada para el LED IR",
+      "calibratingRed": "Calibrando: búsqueda de la corriente adecuada para el LED rojo",
+      "dark": "Todos los LED apagados: medición de la oscuridad antes del LED {next}",
+      "settling": "LED {led} encendido: esperando a que la señal se estabilice",
+      "measuring": "LED {led} encendido: midiendo ({samples} de {target} muestras)",
+      "stopped": "Detenido: todos los LED están apagados",
+      "hold": "LED de la placa {board} mantenido encendido a {ma} mA",
+      "diagnosing": "Diagnóstico: {test} (paso {step} de {steps})",
+      "shineLight": "Ilumine el sensor ahora",
+      "fault": "No se mide: los conversores de los fotodiodos no responden. Ejecute el diagnóstico.",
+      "unknown": "Actividad desconocida"
+    },
+    "monitoring": {
+      "redPd": "Fotodiodo rojo",
+      "irPd": "Fotodiodo IR",
+      "waveforms": "Señales en directo",
+      "streamNeedsOperator": "Iniciar las señales en directo requiere el modo operador.",
+      "light": "Nivel de luz (DC)",
+      "lightHint": "En voltios. Sube cuando un LED está encendido o llega luz al sensor; con un dedo se sitúa entre el nivel de oscuridad y la saturación (unos 3,1 V).",
+      "pulse": "Pulso (AC filtrada)",
+      "pulseHint": "En voltios. El latido del corazón, una vez estabilizada la señal tras un cambio de LED."
+    },
+    "controls": {
+      "title": "Controles",
+      "calibrate": "Calibrar",
+      "run": "Reiniciar el ciclo",
+      "stop": "Detener",
+      "hint": "Calibrar busca las corrientes de los LED (dedo puesto, sensor cubierto). Reiniciar el ciclo las conserva. Detener apaga todos los LED e interrumpe una prueba.",
+      "holdBoard": "LED que se mantiene encendido",
+      "holdCurrent": "Corriente (mA)",
+      "board": "Placa {board}",
+      "hold": "Mantener el LED encendido",
+      "holdHint": "Mantiene un LED encendido a corriente fija, para observar las señales o comprobar que se enciende. Reinicie el ciclo para reanudar la medición.",
+      "needsOperator": "Controlar el dispositivo requiere el modo operador."
+    },
+    "diagnosis": {
+      "runAll": "Ejecutar todas las pruebas",
+      "runAllHint": "Conversores, oscuridad, LED y fotodiodos, etapas AC: alrededor de un minuto. Funciona con o sin dedo, con el sensor cubierto o no (cubierto es mejor). La prueba de luz va aparte: usted participa en ella.",
+      "run": "Ejecutar",
+      "needsOperator": "Ejecutar pruebas requiere el modo operador.",
+      "none": "Todavía no se ha ejecutado ninguna prueba.",
+      "stop": "Detener",
+      "shineHint": "Use la linterna de un teléfono a unos centímetros del sensor. La prueba termina cuando cada fotodiodo en uso ha reaccionado, o a los 15 segundos.",
+      "results": "Resultados",
+      "running": "En curso…",
+      "stopped": "Interrumpida antes del final.",
+      "summary": "{fail, plural, =0 {Ningún problema} one {# problema} other {# problemas}}, {warn, plural, =0 {ninguna advertencia} one {# advertencia} other {# advertencias}}",
+      "englishNote": "Los veredictos proceden del dispositivo, en inglés.",
+      "status": {
+        "ok": "Funciona",
+        "warn": "Advertencia",
+        "fail": "Problema",
+        "info": "Informativo"
+      },
+      "tests": {
+        "converters": {
+          "name": "Conversores",
+          "description": "¿Responden los dos conversores analógico-digitales ADS1115 en el bus I2C? Sin ellos no se puede leer nada."
+        },
+        "dark": {
+          "name": "Fotodiodos en la oscuridad",
+          "description": "Con todos los LED apagados, ¿está cada placa de fotodiodo en su nivel de oscuridad? Detecta fotodiodos invertidos, fugas de luz, fallos del amplificador y ruido."
+        },
+        "leds": {
+          "name": "LED y fotodiodos",
+          "description": "Enciende cada LED con tres corrientes y observa cada fotodiodo. Un LED funciona si cambia la lectura de un fotodiodo; un fotodiodo funciona si algún LED la cambia."
+        },
+        "ac": {
+          "name": "Etapas AC",
+          "description": "¿Reacciona el amplificador de pulso de cada fotodiodo a un escalón de luz y vuelve al reposo? Requiere que llegue luz al fotodiodo."
+        },
+        "light": {
+          "name": "Prueba de luz (usted ilumina)",
+          "description": "Usted ilumina el sensor con una linterna y cada fotodiodo debe notarlo. Demuestra que un fotodiodo funciona sin depender de los LED."
+        }
+      },
+      "matrix": {
+        "title": "Qué fotodiodo ve qué LED",
+        "explain": "Cada LED se encendió por turno; cada celda muestra cómo reaccionó la placa de fotodiodo de esa columna, con la variación en voltios a la corriente más alta. Un LED que funciona tiene una celda verde en su fila, un fotodiodo que funciona en su columna.",
+        "corner": "LED ↓   fotodiodo →",
+        "photodiode": "Fotodiodo de la placa {board}",
+        "led": "LED de la placa {board}",
+        "roleOfPd": "en uso: {role}",
+        "roleOfLed": "en uso: {role}",
+        "absent": "sin conversor",
+        "sees": "lo ve",
+        "saturated": "lo ve (saturado)",
+        "backwards": "baja: invertido",
+        "step": "escalón constante: acoplamiento",
+        "unclear": "poco claro",
+        "none": "nada",
+        "measuredAt": "Variación a {ma} mA. El fotodiodo IR es ciego a la luz roja: que no reaccione al LED rojo es normal."
+      }
+    },
+    "configuration": {
+      "waiting": "Esperando los ajustes del oxímetro…",
+      "sameLed": "Los LED rojo e IR deben estar en placas distintas.",
+      "badGain": "Las ganancias deben estar entre 1 y 1000.",
+      "badSpo2": "A debe estar entre 50 y 150, y B entre 1 y 100.",
+      "board": "Placa {board}",
+      "intro": "Qué placa hace qué. Se guarda en el dispositivo y se conserva al reiniciar. Guardar vuelve a calibrar el oxímetro.",
+      "boards": "Placas en uso",
+      "redLed": "LED rojo",
+      "irLed": "LED IR",
+      "redPd": "Fotodiodo rojo",
+      "irPd": "Fotodiodo IR",
+      "redLedHint": "(660 nm)",
+      "irLedHint": "(940 nm)",
+      "redPdHint": "(ve el rojo y el IR: se usa para la SpO₂)",
+      "irPdHint": "(filtrado: se usa para la frecuencia cardíaca)",
+      "gains": "Ganancia del amplificador AC",
+      "gainsHint": "La ganancia del amplificador de pulso de cada placa: 48 para las placas 1 y 2, 101 para las placas 3 y 4 tal como están construidas. Cámbiela solo si el circuito ha cambiado.",
+      "spo2": "Recta de la SpO₂",
+      "spo2Hint": "SpO₂ = A − B × R, donde R es la razón medida. Ajuste A con un oxímetro comercial: A = su lectura + B × R, promediando dos o tres personas.",
+      "save": "Guardar",
+      "revert": "Deshacer los cambios",
+      "defaults": "Valores por defecto",
+      "saveHint": "Guardar envía los ajustes al dispositivo, que los aplica y vuelve a calibrar.",
+      "needsOperator": "Cambiar los ajustes requiere el modo operador."
+    },
+    "console": {
+      "log": "Registro del dispositivo",
+      "clear": "Borrar",
+      "empty": "Nada por ahora.",
+      "developer": "Desarrollador",
+      "device": "Placa",
+      "refresh": "Actualizar la información",
+      "reboot": "Reiniciar",
+      "rebootConfirm": "¿Reiniciar el dispositivo? Se reconecta solo en unos segundos.",
+      "deviceHint": "Reiniciar reinicia toda la placa; el oxímetro se calibra de nuevo.",
+      "rawCommand": "Enviar un comando",
+      "rawHint": "Cualquier comando que conozca el firmware: oximeter.calibrate, oximeter.hold '{'\"board\": 1, \"ma\": 10'}', oximeter.diagnose '{'\"tests\": [\"leds\"]'}', reboot…",
+      "command": "Comando",
+      "arguments": "Argumentos",
+      "send": "Enviar",
+      "badJson": "Los argumentos deben ser un objeto JSON.",
+      "accepted": "aceptado",
+      "refused": "rechazado",
+      "events": "Eventos recibidos",
+      "filter": "Mostrar",
+      "allEvents": "Todos los eventos"
+    }
+  }
+}

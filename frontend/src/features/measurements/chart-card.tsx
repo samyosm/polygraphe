@@ -51,7 +51,7 @@ export function ChartCard({ series, live }: { series: Series; live: boolean }) {
             ? "—"
             : format.number(latest, { maximumFractionDigits: 1 })}
           {display.unit && (
-            <span className="ml-1 text-sm text-ink-muted">{display.unit}</span>
+            <span className="ms-1 text-sm text-ink-muted">{display.unit}</span>
           )}
         </p>
       </header>

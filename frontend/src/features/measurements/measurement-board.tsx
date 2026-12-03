@@ -83,7 +83,7 @@ function StageSection({
 
   const heading = (
     <>
-      {title} <span className="ml-2 text-sm text-ink-muted">{caption}</span>
+      {title} <span className="ms-2 text-sm text-ink-muted">{caption}</span>
     </>
   );
 
@@ -96,7 +96,7 @@ function StageSection({
             aria-expanded={open}
             aria-controls={contentId}
             onClick={() => setOpen(!open)}
-            className="flex w-full items-center justify-between gap-4 pb-2 text-left outline-none hover:text-interactive focus-visible:outline-2 focus-visible:outline-focus"
+            className="flex w-full items-center justify-between gap-4 pb-2 text-start outline-none hover:text-interactive focus-visible:outline-2 focus-visible:outline-focus"
           >
             <span>{heading}</span>
             <span className="flex items-center gap-2 text-sm text-interactive">
