@@ -5,7 +5,7 @@ from typing import Protocol
 
 from app.broadcast import Broadcaster
 from app.bus import MeasurementBus, StagedMeasurement
-from app.domain import Stage, Subject, Trial
+from app.domain import Stage, Subject, Trial, kinds
 from app.domain.measurement import utc_now
 from app.domain.trial import TrialStatus
 from app.storage import MeasurementRepository, TrialRepository
@@ -131,9 +131,14 @@ class TrialService:
     # --- Data --------------------------------------------------------------------------
 
     async def measurements(
-        self, trial: Trial, since: datetime | None = None
+        self, trial: Trial, since: datetime | None = None, include_bulk: bool = False
     ) -> list[StagedMeasurement]:
-        """Every raw and processed measurement recorded during the trial's segments."""
+        """Every raw and processed measurement recorded during the trial's segments.
+
+        Bulk kinds (every sample of the oximeter, 50 per second) are left out unless asked for:
+        they are stored for analysis, not to be sent to a browser.
+        """
+        exclude = () if include_bulk else kinds.BULK_KINDS
         now = self._clock()
         found: list[StagedMeasurement] = []
         for segment in trial.segments:
@@ -143,7 +148,7 @@ class TrialService:
                 continue
             for stage in Stage:
                 results = await self._measurements.query(
-                    stage, segment.device_id, None, start, stop
+                    stage, segment.device_id, None, start, stop, exclude
                 )
                 found.extend((stage, m) for m in results)
         return sorted(found, key=lambda item: item[1].timestamp)

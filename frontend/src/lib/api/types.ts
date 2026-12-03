@@ -11,3 +11,4 @@ export type Sex = Schemas["Sex"];
 export type Device = Schemas["DeviceOut"];
 export type Measurement = Schemas["MeasurementOut"];
 export type Stage = Schemas["Stage"];
+export type Firmware = Schemas["FirmwareOut"];

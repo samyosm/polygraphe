@@ -4,6 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { Container } from "@/components/container";
 import { DevicePanel } from "@/features/devices/device-panel";
 import { isOperator } from "@/lib/api/operator";
+import { listFirmware } from "@/lib/api/queries";
 
 export async function generateMetadata({ params }: PageProps<"/devices/[id]">) {
   return { title: (await params).id };
@@ -13,8 +14,9 @@ export default async function DevicePage({
   params,
 }: PageProps<"/devices/[id]">) {
   const { id } = await params;
-  const [operator, t] = await Promise.all([
+  const [operator, firmware, t] = await Promise.all([
     isOperator(),
+    listFirmware(),
     getTranslations("devices"),
   ]);
   return (
@@ -25,7 +27,11 @@ export default async function DevicePage({
       >
         <ArrowLeft size={16} aria-hidden /> {t("back")}
       </Link>
-      <DevicePanel deviceId={decodeURIComponent(id)} operator={operator} />
+      <DevicePanel
+        deviceId={decodeURIComponent(id)}
+        operator={operator}
+        firmware={firmware}
+      />
     </Container>
   );
 }

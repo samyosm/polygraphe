@@ -25,8 +25,9 @@ class MeasurementRepository(ABC):
         kinds: Collection[str] | None,
         start: datetime,
         stop: datetime,
+        exclude: Collection[str] = (),
     ) -> list[Measurement]:
         """Return measurements with ``start <= timestamp < stop``, oldest first.
 
-        ``kinds=None`` means every kind.
+        ``kinds=None`` means every kind; ``exclude`` leaves some out (bulk data).
         """

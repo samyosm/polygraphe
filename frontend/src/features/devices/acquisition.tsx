@@ -24,7 +24,8 @@ export function LiveSensors({ snapshot }: { snapshot: DeviceSnapshot }) {
   const state = snapshot.acquisition ?? "idle";
   const gsr = snapshot.gsr;
   const result = snapshot.result;
-  const hasOximeter = snapshot.state !== undefined;
+  const hasOximeter =
+    snapshot.state !== undefined || snapshot.result !== undefined;
   const hasGsr = gsr !== undefined || snapshot.info?.sensors.includes("gsr");
 
   return (

@@ -34,3 +34,8 @@ export async function getTrialMeasurements(trialId: string) {
 export async function listDevices() {
   return unwrap(await api.GET("/devices"));
 }
+
+/** The firmware images uploaded for over-the-air updates, newest first. */
+export async function listFirmware() {
+  return unwrap(await api.GET("/firmware"));
+}

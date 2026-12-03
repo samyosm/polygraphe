@@ -20,13 +20,15 @@ interface KindConfig {
  * the charts.
  */
 const KINDS: Record<string, KindConfig> = {
-  heart_rate: { unit: "bpm" },
+  // Besides its value, a heart rate carries its unadjusted estimate and a quality (not charted).
+  heart_rate: { unit: "bpm", fields: ["value"] },
   // The ratio R is also sent, but is not a percentage.
   spo2: { unit: "%", fields: ["value"] },
   breathing_rate: { unit: "/min" },
   sweat: {},
-  // Resistance and voltage are also stored, but on the same axis they dwarf conductance.
-  gsr: { unit: "µS", fields: ["conductance"] },
+  // The device sends the voltage of the skin module; the server works out the conductance.
+  gsr: { unit: "mV", fields: ["voltage"] },
+  gsr_conductance: { unit: "µS", fields: ["conductance"] },
   heart_rate_stats: { unit: "bpm", fields: ["mean", "min", "max"] },
   spo2_stats: { unit: "%", fields: ["mean", "min"] },
   gsr_level: { unit: "µS", fields: ["level", "baseline"] },

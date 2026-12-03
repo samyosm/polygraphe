@@ -39,6 +39,14 @@ class Settings(BaseSettings):
     # so the interactive docs at /docs point to the right URLs.
     root_path: str = ""
 
+    # Skin conductance module: its output with nothing touching the electrodes. Unset, it is
+    # measured (the highest voltage read recently). The supply is 3.3 V on an ESP32.
+    gsr_open_circuit_mv: float | None = None
+    gsr_supply_mv: float = 3300.0
+
+    # Where uploaded firmware images are kept (over-the-air updates). Keep it on a volume.
+    firmware_dir: str = "./firmware"
+
     dummy_enabled: bool = True
     dummy_device_id: str = "dummy-1"
 

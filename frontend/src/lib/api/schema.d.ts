@@ -87,6 +87,89 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/firmware": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Firmware
+         * @description The uploaded images, newest first.
+         */
+        get: operations["list_firmware_firmware_get"];
+        put?: never;
+        /**
+         * Upload Firmware
+         * @description Upload an ESP32 application image: the raw bytes of PlatformIO's ``firmware.bin`` as the
+         *     request body (not a form).
+         */
+        post: operations["upload_firmware_firmware_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/firmware/{image_id}/download": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Download Firmware
+         * @description The image itself: what a device installs, or an operator saves to flash by cable.
+         */
+        get: operations["download_firmware_firmware__image_id__download_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/firmware/{image_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Firmware */
+        delete: operations["delete_firmware_firmware__image_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/devices/{device_id}/firmware": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Install Firmware
+         * @description Tell a connected device to download an uploaded image and install it. It reports its
+         *     progress (``firmware.update`` events), then restarts into the new firmware.
+         */
+        post: operations["install_firmware_devices__device_id__firmware_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/trials": {
         parameters: {
             query?: never;
@@ -184,7 +267,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Trial Measurements */
+        /**
+         * Trial Measurements
+         * @description ``include_bulk`` adds the raw oximeter samples (50 per second), left out by default.
+         */
         get: operations["trial_measurements_trials__trial_id__measurements_get"];
         put?: never;
         post?: never;
@@ -225,10 +311,28 @@ export interface components {
             controllable: boolean;
         };
         FieldValue: number | boolean | string;
+        /** FirmwareOut */
+        FirmwareOut: {
+            /** Id */
+            id: string;
+            /** Size */
+            size: number;
+            /** Version */
+            version: string;
+            /** Name */
+            name: string;
+            /** Uploaded At */
+            uploaded_at: string;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
+        };
+        /** InstallFirmware */
+        InstallFirmware: {
+            /** Id */
+            id: string;
         };
         /**
          * MeasurementOut
@@ -504,6 +608,163 @@ export interface operations {
             };
         };
     };
+    list_firmware_firmware_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FirmwareOut"][];
+                };
+            };
+        };
+    };
+    upload_firmware_firmware_post: {
+        parameters: {
+            query?: {
+                version?: string;
+                name?: string;
+            };
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FirmwareOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    download_firmware_firmware__image_id__download_get: {
+        parameters: {
+            query?: {
+                token?: string | null;
+            };
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                image_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_firmware_firmware__image_id__delete: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                image_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    install_firmware_devices__device_id__firmware_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                device_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InstallFirmware"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommandOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_trials_trials_get: {
         parameters: {
             query?: {
@@ -746,6 +1007,7 @@ export interface operations {
         parameters: {
             query?: {
                 since?: string | null;
+                include_bulk?: boolean;
             };
             header?: never;
             path: {

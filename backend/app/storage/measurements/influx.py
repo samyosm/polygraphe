@@ -62,6 +62,7 @@ class InfluxRepository(MeasurementRepository):
         kinds: Collection[str] | None,
         start: datetime,
         stop: datetime,
+        exclude: Collection[str] = (),
     ) -> list[Measurement]:
         if kinds is not None and not kinds:
             return []
@@ -74,6 +75,10 @@ class InfluxRepository(MeasurementRepository):
             flux += (
                 f"|> filter(fn: (r) => contains(value: r._measurement, set: {_flux_list(kinds)}))"
             )
+
+        if exclude:
+            leave_out = _flux_list(exclude)
+            flux += f"|> filter(fn: (r) => not contains(value: r._measurement, set: {leave_out}))"
 
         records = await self._require_client().query_api().query_stream(flux)
         return _group_records([r async for r in records])

@@ -1,5 +1,7 @@
 from datetime import timedelta
 
+import pytest
+
 from app.bus import StoredMeasurements
 from app.domain import Measurement, Stage, kinds
 from app.domain.measurement import utc_now
@@ -90,8 +92,13 @@ def gsr_samples(values, device="dev", end=None):
 
 
 def test_gsr_activity_is_flat_at_rest():
-    level, variation = GsrActivityProcessor().process(gsr_samples([4.0] * 50))
-    assert (level.kind, variation.kind) == (kinds.GSR_LEVEL, kinds.GSR_VARIATION)
+    conductance, level, variation = GsrActivityProcessor().process(gsr_samples([4.0] * 50))
+    assert (conductance.kind, level.kind, variation.kind) == (
+        kinds.GSR_CONDUCTANCE,
+        kinds.GSR_LEVEL,
+        kinds.GSR_VARIATION,
+    )
+    assert conductance.fields["conductance"] == 4.0
     assert level.fields["level"] == level.fields["baseline"] == 4.0
     assert variation.fields["change"] == 0
     assert variation.fields["relative"] == 0
@@ -99,7 +106,7 @@ def test_gsr_activity_is_flat_at_rest():
 
 def test_gsr_activity_shows_a_response_above_the_baseline():
     # A long stretch at 4 µS, then a burst to 5 µS in the last second.
-    _, variation = GsrActivityProcessor().process(gsr_samples([4.0] * 590 + [5.0] * 10))
+    _, _, variation = GsrActivityProcessor().process(gsr_samples([4.0] * 590 + [5.0] * 10))
     assert 0.2 < variation.fields["change"] < 1.0
     assert variation.fields["relative"] > 5
 
@@ -110,3 +117,45 @@ def test_gsr_activity_ignores_samples_without_conductance_and_waits_for_enough_d
         assert "conductance" not in m.fields
     assert GsrActivityProcessor().process(out_of_range) == []
     assert GsrActivityProcessor().process(gsr_samples([4.0] * 3)) == []
+
+
+def voltage_samples(volts, device="dev", end=None):
+    end = end or utc_now()
+    return [
+        Measurement(
+            kinds.GSR, device, {"voltage": v}, end - timedelta(seconds=(len(volts) - i) * 0.1)
+        )
+        for i, v in enumerate(volts)
+    ]
+
+
+def test_gsr_conductance_is_computed_here_from_the_voltage():
+    from app.processing.gsr import OpenCircuitBaseline
+
+    baseline = OpenCircuitBaseline()
+    # Nothing touching for a while (the module reads 2130 mV), then fingers on the electrodes.
+    open_air = voltage_samples([2130.0] * 30, end=utc_now() - timedelta(seconds=10))
+    touching = voltage_samples([1500.0] * 30)
+    processor = GsrActivityProcessor(baseline)
+    conductance, level, _ = processor.process(open_air + touching)
+    assert conductance.fields["conductance"] > 0
+    assert conductance.fields["resistance"] == pytest.approx(
+        1e6 / conductance.fields["conductance"]
+    )
+    # R = 10000 (3300 + 2 * 1500) / (2130 - 1500) = 100 kOhm, i.e. 10 microsiemens.
+    assert level.fields["level"] == pytest.approx(10.0, rel=0.01)
+
+
+def test_the_open_circuit_voltage_is_measured_not_assumed():
+    """The module of this project reads about 2130 mV open, not the 1650 mV the firmware assumed,
+    so a fixed value never gave a conductance."""
+    from app.processing.gsr import OpenCircuitBaseline, conductance
+
+    baseline = OpenCircuitBaseline()
+    assert baseline.open_circuit_mv("d") is None
+    for second, volts in enumerate([2125, 2131, 2129, 1700, 1650]):
+        baseline.observe("d", volts, second)
+    assert baseline.open_circuit_mv("d") == 2131
+    assert conductance(1650, 2131) is not None
+    assert conductance(2131, 2131) is None  # no contact: no conductance
+    assert OpenCircuitBaseline(fixed_mv=2000).open_circuit_mv("d") == 2000

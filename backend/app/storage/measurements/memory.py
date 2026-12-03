@@ -22,12 +22,14 @@ class InMemoryRepository(MeasurementRepository):
         kinds: Collection[str] | None,
         start: datetime,
         stop: datetime,
+        exclude: Collection[str] = (),
     ) -> list[Measurement]:
         matches = (
             m
             for m in self._data[stage]
             if m.device_id == device_id
             and (kinds is None or m.kind in kinds)
+            and m.kind not in exclude
             and start <= m.timestamp < stop
         )
         return sorted(matches, key=lambda m: m.timestamp)

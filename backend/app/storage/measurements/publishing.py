@@ -38,5 +38,6 @@ class PublishingRepository(MeasurementRepository):
         kinds: Collection[str] | None,
         start: datetime,
         stop: datetime,
+        exclude: Collection[str] = (),
     ) -> list[Measurement]:
-        return await self._inner.query(stage, device_id, kinds, start, stop)
+        return await self._inner.query(stage, device_id, kinds, start, stop, exclude)

@@ -24,4 +24,8 @@ class Reporter {
   // The server relays it to the website but does not store it. Strings inside `data` that are
   // not literals must be String objects (or they would be gone before the data leaves).
   virtual void event(const char* name, const JsonDocument& data, Retain retain = Retain::History) = 0;
+
+  // Sends what is waiting right now, instead of at the next pass of the loop: for code that is
+  // about to block for a long time (a firmware update) and still has to say what it is doing.
+  virtual void flush() {}
 };

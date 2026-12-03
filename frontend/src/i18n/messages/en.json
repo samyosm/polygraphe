@@ -119,11 +119,12 @@
     "spo2": "SpO₂",
     "breathing_rate": "Breathing rate",
     "sweat": "Sweat",
-    "gsr": "Skin conductance",
+    "gsr": "Skin sensor, raw voltage",
     "heart_rate_stats": "Heart rate, 30 s window",
     "spo2_stats": "SpO₂, 30 s window",
     "gsr_level": "Skin conductance, level and baseline",
-    "gsr_variation": "Skin conductance, change from baseline"
+    "gsr_variation": "Skin conductance, change from baseline",
+    "gsr_conductance": "Skin conductance"
   },
   "fields": {
     "value": "Value",
@@ -137,7 +138,12 @@
     "baseline": "Baseline",
     "change": "Change",
     "relative": "Relative change",
-    "conductance": "Conductance"
+    "conductance": "Conductance",
+    "voltage": "Voltage",
+    "resistance": "Resistance",
+    "raw": "Unadjusted",
+    "quality": "Quality",
+    "ratio": "Ratio R"
   },
   "errors": {
     "titleRequired": "A title is required.",
@@ -188,7 +194,8 @@
       "monitoring": "Monitoring",
       "diagnosis": "Diagnosis",
       "configuration": "Configuration",
-      "console": "Console"
+      "console": "Console",
+      "firmware": "Firmware"
     },
     "led": {
       "ir": "IR",
@@ -231,7 +238,6 @@
       "redPd": "Red photodiode",
       "irPd": "IR photodiode",
       "waveforms": "Live signals",
-      "streamNeedsOperator": "Starting the live signals needs operator mode.",
       "light": "Light level (DC)",
       "lightHint": "Volts. Rises when a LED is on or light reaches the sensor; with a finger it sits between the dark level and saturation (about 3.1 V).",
       "pulse": "Pulse (filtered AC)",
@@ -406,6 +412,37 @@
         "cal_ir": "Finding the IR LED current",
         "cal_red": "Finding the red LED current"
       }
+    },
+    "firmware": {
+      "running": "Running on the board",
+      "runningInfo": "Version {version}, built {build}.",
+      "unknown": "Waiting for the board to report its version…",
+      "starting": "Starting the update…",
+      "downloading": "Downloading the new firmware: {percent} %",
+      "failed": "The update failed: {detail}",
+      "installed": "Installed. The board is restarting.",
+      "installedHint": "It reconnects by itself in a few seconds, with the new version shown above.",
+      "uploaded": "Firmware images",
+      "none": "No firmware has been uploaded yet.",
+      "unnamed": "Unnamed image",
+      "install": "Install on this board",
+      "installConfirm": "Install this firmware on the board? It downloads it, restarts, and is away for about 20 seconds. The sensors are switched off meanwhile.",
+      "download": "Download",
+      "delete": "Delete",
+      "deleteConfirm": "Delete this firmware image?",
+      "notConnected": "The board is not connected: it can be updated once it is.",
+      "uploadTitle": "Upload a new firmware",
+      "uploadHint": "The file built by PlatformIO: .pio/build/esp32/firmware.bin in the device folder (pio run -e esp32). Only ESP32 application images are accepted.",
+      "file": "Firmware file (.bin)",
+      "version": "Name or version",
+      "optional": "(optional)",
+      "upload": "Upload",
+      "uploading": "Uploading…",
+      "uploadFailed": "The upload failed.",
+      "needsOperator": "Uploading and installing firmware needs operator mode.",
+      "firstTimeTitle": "The first time (by cable)",
+      "firstTime": "A board that runs firmware without this feature has to be flashed once by cable. Download an image here, then write it to the board:",
+      "careful": "After that, updates can be installed from this page, over WiFi. A firmware that cannot connect to the server cannot be fixed this way: keep a cable at hand for the first updates."
     }
   }
 }

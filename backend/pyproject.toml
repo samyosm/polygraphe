@@ -12,6 +12,7 @@ dependencies = [
     "influxdb-client[async]>=1.44",
     "sqlalchemy[asyncio]>=2.0",
     "aiosqlite>=0.22.1",
+    "numpy>=2.5.5",
 ]
 
 [dependency-groups]

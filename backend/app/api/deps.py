@@ -46,3 +46,26 @@ def require_operator(
 
 
 OperatorDep = Depends(require_operator)
+
+
+def require_device_or_operator(
+    services: ServicesDep,
+    token: Annotated[str | None, Query()] = None,
+    authorization: Annotated[str | None, Header()] = None,
+) -> None:
+    """For downloads (firmware): the device with its token, or an operator with a session."""
+    provided = token if token is not None else _bearer(authorization)
+    if provided is not None:
+        expected = services.settings.device_token.get_secret_value()
+        if secrets.compare_digest(provided.encode(), expected.encode()):
+            return
+        if services.operator_auth.verify(provided):
+            return
+    raise HTTPException(
+        status.HTTP_401_UNAUTHORIZED,
+        detail="Device token or operator session required",
+        headers={"WWW-Authenticate": "Bearer"},
+    )
+
+
+DeviceOrOperatorDep = Depends(require_device_or_operator)

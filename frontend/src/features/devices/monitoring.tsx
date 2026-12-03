@@ -2,7 +2,7 @@
 
 import { Play, Restart, Stop } from "@carbon/icons-react";
 import { useTranslations } from "next-intl";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Field, Select, TextInput } from "@/components/ui/field";
 import { TimeSeriesChart } from "@/features/measurements/time-series-chart";
@@ -13,8 +13,6 @@ import type { DeviceStore } from "./store";
 import type { DeviceSnapshot } from "./types";
 import type { Control } from "./use-control";
 
-/** The waveform asks the device to stream; it stops by itself after a minute without this. */
-const STREAM_KEEPALIVE_MS = 30_000;
 const WAVEFORM_SECONDS = 20;
 
 export function Monitoring({
@@ -27,22 +25,6 @@ export function Monitoring({
   control: Control;
 }) {
   const t = useTranslations("devices");
-  const { send } = control;
-
-  // Samples are only sent while someone asks for them.
-  useEffect(() => {
-    if (!control.enabled) return;
-    send("oximeter.stream", { enabled: true });
-    const timer = setInterval(
-      () => send("oximeter.stream", { enabled: true }),
-      STREAM_KEEPALIVE_MS,
-    );
-    return () => {
-      clearInterval(timer);
-      send("oximeter.stream", { enabled: false });
-    };
-  }, [control.enabled, send]);
-
   const fields = useMemo(
     () => [
       { key: "red", label: t("monitoring.redPd") },
@@ -60,11 +42,6 @@ export function Monitoring({
 
       <section className="flex flex-col gap-4">
         <h3 className="text-xl font-light">{t("monitoring.waveforms")}</h3>
-        {!control.enabled && (
-          <p className="text-sm text-ink-muted">
-            {t("monitoring.streamNeedsOperator")}
-          </p>
-        )}
         <div className="grid gap-4 lg:grid-cols-2">
           <Waveform
             title={t("monitoring.light")}

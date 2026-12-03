@@ -67,6 +67,13 @@ wss://polygraphe.samy.dev/api/ws/devices/<device-id>?token=<DEVICE_TOKEN>
 and sends measurements as described in [backend/README.md](backend/README.md#device-protocol).
 Once the real device works, set `DUMMY_ENABLED=false` and run `docker compose up -d`.
 
+## Firmware images
+
+Over-the-air updates keep the uploaded firmware images in the `backend-data` volume
+(`/data/firmware`), next to the trials database: they are included in the backups below. Uploads
+go through the website to the server, so the proxy accepts bodies up to 8 MB
+(`deploy/proxy/nginx.conf`).
+
 ## Operating
 
 | Task | Command |

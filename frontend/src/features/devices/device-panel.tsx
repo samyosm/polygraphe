@@ -4,24 +4,34 @@ import { useFormatter, useTranslations } from "next-intl";
 import { useState } from "react";
 import { cn } from "@/components/ui/cn";
 import { Tag } from "@/components/ui/tag";
+import type { Firmware } from "@/lib/api/types";
 import { Configuration } from "./configuration";
 import { Console } from "./console";
 import { Diagnosis } from "./diagnosis";
+import { FirmwarePanel } from "./firmware";
 import { Monitoring } from "./monitoring";
 import type { DeviceSnapshot } from "./types";
 import { useControl } from "./use-control";
 import { useDevice } from "./use-device";
 
-const TABS = ["monitoring", "diagnosis", "configuration", "console"] as const;
+const TABS = [
+  "monitoring",
+  "diagnosis",
+  "configuration",
+  "firmware",
+  "console",
+] as const;
 type Tab = (typeof TABS)[number];
 
 /** Everything about one device: what it does, tests, settings, logs. Updates live. */
 export function DevicePanel({
   deviceId,
   operator,
+  firmware,
 }: {
   deviceId: string;
   operator: boolean;
+  firmware: Firmware[];
 }) {
   const t = useTranslations("devices");
   const { store, snapshot } = useDevice(deviceId);
@@ -73,7 +83,16 @@ export function DevicePanel({
         ))}
       </div>
 
-      {tab !== "console" && !hasOximeter ? (
+      {tab === "firmware" ? (
+        <div role="tabpanel">
+          <FirmwarePanel
+            deviceId={deviceId}
+            images={firmware}
+            snapshot={snapshot}
+            operator={operator}
+          />
+        </div>
+      ) : tab !== "console" && !hasOximeter ? (
         <p className="text-ink-muted">
           {snapshot.loaded ? t("noOximeter") : t("loading")}
         </p>

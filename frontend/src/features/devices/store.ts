@@ -8,6 +8,7 @@ import type {
   DeviceSnapshot,
   DiagRun,
   DiagSummary,
+  FirmwareUpdate,
   GsrReading,
   LiveMessage,
   LogLine,
@@ -61,6 +62,11 @@ export function applyEvent(
       return {
         ...next,
         result: { ...(d as object), at: time } as OximeterResult,
+      };
+    case "firmware.update":
+      return {
+        ...next,
+        update: { ...(d as object), at: time } as FirmwareUpdate,
       };
     case "gsr.state":
       return { ...next, gsr: { ...(d as object), at: time } as GsrReading };

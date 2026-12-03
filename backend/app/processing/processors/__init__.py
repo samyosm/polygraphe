@@ -3,13 +3,20 @@
 """
 
 from app.processing.base import Processor
+from app.processing.gsr import OpenCircuitBaseline
 from app.processing.processors.gsr import GsrActivityProcessor
 from app.processing.processors.heart_rate import HeartRateStatsProcessor
 from app.processing.processors.spo2 import SpO2StatsProcessor
 
 
-def default_processors() -> list[Processor]:
-    return [HeartRateStatsProcessor(), SpO2StatsProcessor(), GsrActivityProcessor()]
+def default_processors(
+    baseline: OpenCircuitBaseline | None = None, supply_mv: float = 3300.0
+) -> list[Processor]:
+    return [
+        HeartRateStatsProcessor(),
+        SpO2StatsProcessor(),
+        GsrActivityProcessor(baseline, supply_mv),
+    ]
 
 
 __all__ = [

@@ -128,3 +128,26 @@ class OperatorSignIn(BaseModel):
 class OperatorSessionOut(BaseModel):
     token: str
     expires_at: datetime
+
+
+class FirmwareOut(BaseModel):
+    id: str
+    """SHA-256 of the image."""
+    size: int
+    version: str
+    name: str
+    uploaded_at: str
+
+    @classmethod
+    def from_domain(cls, image) -> Self:
+        return cls(
+            id=image.id,
+            size=image.size,
+            version=image.version,
+            name=image.name,
+            uploaded_at=image.uploaded_at,
+        )
+
+
+class InstallFirmware(BaseModel):
+    id: Annotated[str, StringConstraints(pattern=r"^[0-9a-f]{64}$")]

@@ -17,9 +17,9 @@ class Uplink : public Reporter {
   void loop();
   void send(const Measurement& measurement) override;
   void event(const char* name, const JsonDocument& data, Retain retain) override;
+  void flush() override;
 
  private:
-  void flush();
   void onEvent(WStype_t type, uint8_t* payload, size_t length);
   void onCommand(JsonVariantConst message);
 

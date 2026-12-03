@@ -128,6 +128,53 @@ checking the sensors) is left alone.
 | `POST /devices/{id}/commands` | `{"command": name, "args": {...}}`, operator only. `202` with the command id; `404` if the device is not connected or takes no commands (the simulator). |
 | `GET /devices` | Connected devices, with `controllable`. |
 
+## The oximeter is processed here
+
+The ESP32 processes nothing: it sends every sample the photodiodes give, and the server computes
+everything (`app/processing/oximetry/`):
+
+1. The device sends `oximeter.raw` events, ten samples at a time: for each sample the block id,
+   which LED was on (0 dark, 1 IR, 2 red, 3 held by hand), whether the signal had settled, and the
+   DC and AC volts of both photodiodes; per batch the gain of each AC amplifier and the LED
+   currents.
+2. Samples are assembled into blocks. A *sliding window* over the settled part of the current
+   block is analysed every 2 seconds, once 5 seconds are available, instead of one analysis per
+   block: results come every few seconds (the old on-board design gave at most one per 28 s cycle).
+3. `dsp.py` (the algorithm tuned on real data, ported from the firmware): zero-phase 0.5-4 Hz
+   band-pass, edge trimming, spike clipping, harmonic-sum spectrum cross-checked with a beat count,
+   pulse amplitude, and a **quality** (0 to 1) that requires both a dominant periodic peak and a
+   signal-to-noise ratio above what noise alone produces. Both photodiodes and both LEDs feed the
+   heart rate; the SpO2 is the ratio of ratios on the broadband photodiode, current window against
+   the latest block of the other LED, at the same heart rate, then `A - B * R` (A and B are the
+   oximeter's settings).
+4. `tracking.py`: one Kalman filter per quantity. Each estimate is weighted by its quality, an
+   estimate far from what the recent ones predict is set aside unless several in a row agree, and
+   the value drifts only slowly. It leans very slowly toward what is physiologically usual (the
+   prior; for the SpO2, 97 ± 2.5 %), so with little evidence the value stays near the usual range,
+   while enough clean evidence overrides it; the output is clipped to the range the quantity can
+   have (SpO2 80-100 %, heart rate 40-180 bpm). An estimate with too little quality is ignored,
+   and a value not confirmed for 20 s is withdrawn: nothing is reported without a signal. Every
+   value carries its unadjusted estimate (`raw`) and a `quality`.
+5. Outputs: the live waveform and the latest result go to the website (`oximeter.samples`,
+   `oximeter.result` events). **Only while a trial records the device** the raw samples are stored
+   (`oximeter_raw`, 50 per second, left out of the trial endpoint unless `?include_bulk=true`) and
+   the results are stored as processed `heart_rate`, `spo2` and `oximeter_status` measurements.
+   Checking the sensors stores nothing.
+
+The skin conductance works the same way: the device sends the voltage, the server computes the
+conductance and resistance (`app/processing/gsr.py`) from the module's no-contact voltage, which it
+measures as the highest voltage seen over the last five minutes (`POLYGRAPHE_GSR_OPEN_CIRCUIT_MV`
+pins it).
+
+## Firmware updates
+
+The operator uploads an ESP32 application image (`POST /firmware`, the raw bytes as the body); the
+server keeps it under `POLYGRAPHE_FIRMWARE_DIR` (a volume in the compose file), named by its
+SHA-256. `GET /firmware` lists them, `GET /firmware/{id}/download` serves one (to the device with
+its token, or to the operator), `DELETE /firmware/{id}` removes one, and `POST
+/devices/{id}/firmware` tells a connected device to install one: the command carries the MD5 the
+device checks its download against.
+
 ## Extending
 
 **New processed data**: subclass `WindowedProcessor` (reads the last `window` of raw data, writes

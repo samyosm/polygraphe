@@ -1,15 +1,14 @@
 // Galvanic skin response (sweat), with a Grove GSR v1.2 module.
 //
 // The module outputs a voltage that drops as the skin between the two electrodes conducts more.
-// Sends "gsr" measurements with:
-//   conductance  skin conductance, in µS (missing when the reading is out of range)
-//   resistance   skin resistance, in Ω (idem)
-//   voltage      module output, in mV
+// This sends that voltage, and nothing else: the server computes the conductance and the
+// resistance from it (it also works out the module's no-contact voltage by itself).
+//   gsr (measurement)  voltage, in mV, 10 times a second, only while recording
+//   gsr.state (event)  the latest voltage, twice a second while the sensors are on, to check
+//                      the contact live before recording
 // Settings: GSR_* in config.h.
 //
-// Measures only while the operator has started the sensors (see core/Acquisition.h). While
-// previewing, the reading is only shown live on the website (event gsr.state); the measurements
-// above are sent, and so stored, only while recording.
+// Measures only while the operator has started the sensors (see core/Acquisition.h).
 
 #include "config.h"
 
@@ -25,8 +24,7 @@ class GsrSensor : public Sensor {
   GsrSensor() : Sensor("gsr") {}
 
   bool start() override {
-    LOG("GSR on pin %d: %lu mV (no contact should read about %d mV)", GSR_PIN,
-        static_cast<unsigned long>(readMillivolts()), GSR_CALIBRATION_MV);
+    LOG("GSR on pin %d: %lu mV", GSR_PIN, static_cast<unsigned long>(readMillivolts()));
     return true;
   }
 
@@ -45,12 +43,6 @@ class GsrSensor : public Sensor {
 
     const float mv = readMillivolts();
     Measurement m("gsr");
-    // Seeed's formula R = (1024 + 2x) * 10000 / (512 - x), with x the 10-bit reading at
-    // supply voltage and 512 the reading without contact, rewritten with voltages.
-    if (mv < GSR_CALIBRATION_MV) {
-      const float ohms = 10000.0f * (GSR_SUPPLY_MV + 2 * mv) / (GSR_CALIBRATION_MV - mv);
-      m.set("conductance", 1e6f / ohms).set("resistance", ohms);
-    }
     m.set("voltage", mv).tag("sensor", "grove_gsr_v1.2");
     if (Acquisition::recording()) out.send(m);
     if (live_.due()) publishLive(out, m);

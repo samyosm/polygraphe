@@ -101,13 +101,11 @@
 
 #define GSR_SAMPLE_INTERVAL_MS 100  // 10 Hz: skin conductance changes slowly.
 #define GSR_OVERSAMPLING 8          // Readings averaged into each sample.
-#define GSR_SUPPLY_MV 3300          // Supply voltage of the module.
-// Output voltage with nobody touching the electrodes. Turn the module's potentiometer so that it
-// reads about half the supply, then write the value you measure here (see device/README.md).
-#define GSR_CALIBRATION_MV 1650
+// The conductance is computed by the server from this voltage, which it measures against the
+// module's no-contact voltage by itself (POLYGRAPHE_GSR_OPEN_CIRCUIT_MV pins it if wanted).
 
 // ---------------------------------------------------------------------------------------------
-// Sensors: oximeter (heart rate + SpO2), see src/sensors/oximeter.cpp
+// Sensors: oximeter (heart rate + SpO2), see src/sensors/oximeter/
 // ---------------------------------------------------------------------------------------------
 
 // ESP32 only: it needs two ADS1115 converters on I2C and its own FreeRTOS task.

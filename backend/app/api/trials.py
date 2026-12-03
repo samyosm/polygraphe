@@ -59,10 +59,14 @@ async def complete_trial(trial_id: str, services: ServicesDep) -> TrialOut:
 
 @router.get("/{trial_id}/measurements")
 async def trial_measurements(
-    trial_id: str, services: ServicesDep, since: datetime | None = None
+    trial_id: str,
+    services: ServicesDep,
+    since: datetime | None = None,
+    include_bulk: bool = False,
 ) -> list[MeasurementOut]:
+    """``include_bulk`` adds the raw oximeter samples (50 per second), left out by default."""
     trial = await services.trials.get(trial_id)
-    items = await services.trials.measurements(trial, since)
+    items = await services.trials.measurements(trial, since, include_bulk)
     return [MeasurementOut.from_domain(stage, m) for stage, m in items]
 
 

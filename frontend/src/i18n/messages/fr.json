@@ -119,11 +119,12 @@
     "spo2": "SpO₂",
     "breathing_rate": "Fréquence respiratoire",
     "sweat": "Sudation",
-    "gsr": "Conductance cutanée",
+    "gsr": "Capteur cutané, tension brute",
     "heart_rate_stats": "Fréquence cardiaque, fenêtre de 30 s",
     "spo2_stats": "SpO₂, fenêtre de 30 s",
     "gsr_level": "Conductance cutanée, niveau et ligne de base",
-    "gsr_variation": "Conductance cutanée, variation par rapport à la ligne de base"
+    "gsr_variation": "Conductance cutanée, variation par rapport à la ligne de base",
+    "gsr_conductance": "Conductance cutanée"
   },
   "fields": {
     "value": "Valeur",
@@ -137,7 +138,12 @@
     "baseline": "Ligne de base",
     "change": "Variation",
     "relative": "Variation relative",
-    "conductance": "Conductance"
+    "conductance": "Conductance",
+    "voltage": "Tension",
+    "resistance": "Résistance",
+    "raw": "Non ajusté",
+    "quality": "Qualité",
+    "ratio": "Rapport R"
   },
   "errors": {
     "titleRequired": "Le titre est obligatoire.",
@@ -188,7 +194,8 @@
       "monitoring": "Suivi",
       "diagnosis": "Diagnostic",
       "configuration": "Configuration",
-      "console": "Console"
+      "console": "Console",
+      "firmware": "Micrologiciel"
     },
     "led": {
       "ir": "IR",
@@ -231,7 +238,6 @@
       "redPd": "Photodiode rouge",
       "irPd": "Photodiode IR",
       "waveforms": "Signaux en direct",
-      "streamNeedsOperator": "Démarrer les signaux en direct demande le mode opérateur.",
       "light": "Niveau de lumière (DC)",
       "lightHint": "En volts. Monte quand une LED est allumée ou que de la lumière atteint le capteur ; avec un doigt, il se situe entre l'obscurité et la saturation (environ 3,1 V).",
       "pulse": "Pouls (AC filtré)",
@@ -406,6 +412,37 @@
         "cal_ir": "Recherche du courant de la LED IR",
         "cal_red": "Recherche du courant de la LED rouge"
       }
+    },
+    "firmware": {
+      "running": "Installé sur la carte",
+      "runningInfo": "Version {version}, compilée le {build}.",
+      "unknown": "En attente de la version de la carte…",
+      "starting": "Début de la mise à jour…",
+      "downloading": "Téléchargement du nouveau micrologiciel : {percent} %",
+      "failed": "La mise à jour a échoué : {detail}",
+      "installed": "Installé. La carte redémarre.",
+      "installedHint": "Elle se reconnecte toute seule dans quelques secondes, avec la nouvelle version indiquée ci-dessus.",
+      "uploaded": "Images de micrologiciel",
+      "none": "Aucun micrologiciel n'a encore été envoyé.",
+      "unnamed": "Image sans nom",
+      "install": "Installer sur cette carte",
+      "installConfirm": "Installer ce micrologiciel sur la carte ? Elle le télécharge, redémarre, et est absente environ 20 secondes. Les capteurs sont éteints pendant ce temps.",
+      "download": "Télécharger",
+      "delete": "Supprimer",
+      "deleteConfirm": "Supprimer cette image de micrologiciel ?",
+      "notConnected": "La carte n'est pas connectée : elle pourra être mise à jour dès qu'elle le sera.",
+      "uploadTitle": "Envoyer un nouveau micrologiciel",
+      "uploadHint": "Le fichier produit par PlatformIO : .pio/build/esp32/firmware.bin dans le dossier device (pio run -e esp32). Seules les images d'application ESP32 sont acceptées.",
+      "file": "Fichier de micrologiciel (.bin)",
+      "version": "Nom ou version",
+      "optional": "(facultatif)",
+      "upload": "Envoyer",
+      "uploading": "Envoi…",
+      "uploadFailed": "L'envoi a échoué.",
+      "needsOperator": "Envoyer et installer un micrologiciel demande le mode opérateur.",
+      "firstTimeTitle": "La première fois (par câble)",
+      "firstTime": "Une carte dont le micrologiciel n'a pas cette fonction doit être programmée une fois par câble. Téléchargez une image ici, puis écrivez-la sur la carte :",
+      "careful": "Ensuite, les mises à jour s'installent depuis cette page, par WiFi. Un micrologiciel qui ne peut pas se connecter au serveur ne peut pas être corrigé ainsi : gardez un câble sous la main pour les premières mises à jour."
     }
   }
 }

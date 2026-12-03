@@ -34,6 +34,8 @@ services:
         condition: service_healthy
     environment:
       POLYGRAPHE_STORAGE_BACKEND: database
+      # Firmware images for over-the-air updates, on the volume so they survive a rebuild.
+      POLYGRAPHE_FIRMWARE_DIR: /data/firmware
       POLYGRAPHE_INFLUX_URL: http://influxdb:8086
       POLYGRAPHE_INFLUX_TOKEN: ${INFLUX_TOKEN}
       POLYGRAPHE_INFLUX_ORG: polygraphe

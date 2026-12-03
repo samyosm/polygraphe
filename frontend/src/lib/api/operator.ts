@@ -10,7 +10,7 @@ import type { paths } from "./schema";
 /** httpOnly cookie holding the operator session token issued by the server. */
 export const OPERATOR_COOKIE = "polygraphe_operator";
 
-async function operatorToken(): Promise<string | undefined> {
+export async function operatorToken(): Promise<string | undefined> {
   return (await cookies()).get(OPERATOR_COOKIE)?.value;
 }
 

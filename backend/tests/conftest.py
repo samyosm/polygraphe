@@ -17,8 +17,9 @@ OPERATOR_PASSWORD = "operator-test-password"
 
 
 @pytest.fixture
-def settings() -> Settings:
+def settings(tmp_path) -> Settings:
     return Settings(
+        firmware_dir=str(tmp_path / "firmware"),
         device_token=TOKEN,
         operator_password=OPERATOR_PASSWORD,
         storage_backend=StorageBackend.MEMORY,

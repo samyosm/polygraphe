@@ -12,3 +12,8 @@
 // app.main:app --host 0.0.0.0): #define SERVER_HOST "192.168.1.20" #define
 // SERVER_PORT 8000 #define SERVER_TLS false #define SERVER_BASE_PATH "" #define
 // DEVICE_ID "bench-samy"
+
+// Optional: a second WiFi network (e.g. your phone's hotspot, for when the first is out of range).
+// The board joins whichever of the two it finds.
+// #define WIFI_SSID_2 "my-hotspot"
+// #define WIFI_PASSWORD_2 "its-password"

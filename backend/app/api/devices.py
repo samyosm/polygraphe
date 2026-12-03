@@ -28,7 +28,15 @@ async def device_stream(websocket: WebSocket, device_id: DeviceId, services: Ser
     logger.info("Device %s connected", device_id)
 
     def on_event(event: DeviceEvent) -> None:
-        services.hub.publish_event(device_id, event.name, event.data, event.retain)
+        data = event.data
+        if event.name == "oximeter.raw":
+            # The device processes nothing: its samples are processed here, and what comes
+            # out (live waveform, results) reaches the watchers from there.
+            services.oximeter.handle(device_id, data)
+            return
+        if event.name == "gsr.state":
+            data = services.gsr_reading(device_id, data)
+        services.hub.publish_event(device_id, event.name, data, event.retain)
 
     source = WebSocketSource(websocket, device_id, on_event)
     with services.hub.attach(device_id, websocket.send_json):

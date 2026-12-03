@@ -1,6 +1,6 @@
 # PolyGraphe — device
 
-Firmware of the measuring device: reads the sensors and streams their measurements over WiFi
+Firmware of the measuring device: reads the sensors and streams what it reads over WiFi
 to the processing server (see "Device protocol" in [`backend/README.md`](../backend/README.md)).
 Built with [PlatformIO](https://platformio.org), for the ESP8266 (NodeMCU) and the ESP32. The
 oximeter needs the ESP32; the ESP8266 build leaves it out.
@@ -44,7 +44,8 @@ reachable from the network by default: enable WSL's mirrored networking, or run 
 
 ### GSR — Grove GSR v1.2 (`src/sensors/gsr.cpp`)
 
-Sends `gsr` measurements at 10 Hz: `conductance` (µS), `resistance` (Ω) and `voltage` (mV).
+Sends `gsr` measurements at 10 Hz with the **voltage** (mV) and nothing else: the server computes
+the conductance and the resistance from it (see the backend README).
 
 | Module | ESP8266 (NodeMCU) | ESP32 |
 | --- | --- | --- |
@@ -54,25 +55,27 @@ Sends `gsr` measurements at 10 Hz: `conductance` (µS), `resistance` (Ω) and `v
 
 Power it from **3.3 V**: its output follows its supply, and 5 V would exceed what the ADC accepts.
 
-**Calibration**: set `LOG_MEASUREMENTS 1` in `config.h`, upload, and watch the monitor without
-touching the electrodes. Turn the potentiometer on the module until `voltage` reads about half
-the supply (1650 mV), then put the value you actually read in `GSR_CALIBRATION_MV`.
-`conductance` and `resistance` are left out whenever the voltage is above that value.
+**No calibration on the board.** The conductance needs the module's voltage with nothing touching
+the electrodes (which depends on its potentiometer); the server measures it by itself, as the
+highest voltage seen recently, so start the sensors with the electrodes open for a few seconds
+before attaching them. If that is not practical, pin it with `POLYGRAPHE_GSR_OPEN_CIRCUIT_MV`.
 
 ### Oximeter: heart rate and SpO2 (`src/sensors/oximeter/`)
 
 ESP32 only. Four breadboard "boards" (an LED driver and a photodiode receiver each) read through
-two ADS1115 converters. Sends, about every 25 s (one IR → red → IR cycle):
+two ADS1115 converters.
 
-| Type | Fields | When |
-| --- | --- | --- |
-| `heart_rate` | `value` (bpm) | the block gave a trustworthy rate (median of the last 3) |
-| `spo2` | `value` (%), `ratio` (R) | the red pulse is clean (median R of the last 5) |
-| `oximeter_status` | `status`, `reason`, `hr_valid`, `spo2_valid` | after every block, even without a value |
+**The board processes nothing.** It lights the LEDs in the cycle (dark, IR, dark, red, …), reads
+the photodiodes at 50 Hz and sends **every sample** to the server in an `oximeter.raw` event,
+ten at a time (200 ms), each sample labelled with its block, the LED that was on, whether the
+signal had settled, and the gain and LED current in use. The heart rate, the SpO2, the quality and
+the status are all computed by the server (see the backend README), which can therefore be
+improved, and old recordings re-analysed, without touching the board. What stays on the board is
+control: finding the LED currents (calibration) and adjusting them between blocks so the
+photodiodes neither saturate nor see too little light.
 
-`status` is one of `ok`, `warming_up`, `motion`, `room_light`, `saturated`, `no_finger`, `fault`;
-the interface turns it into an instruction (insert a finger, keep still, cover the sensor). The
-first heart rate arrives about 15 s after boot, the first SpO2 about 40 s.
+Results appear on the website within seconds of the first settled block (a few seconds for the
+heart rate, about twenty for the SpO2) and then every few seconds.
 
 **The device measures only when the operator says so.** It boots *idle*: sensors off, LEDs off,
 nothing sent. From the website, the operator can *check* the sensors (a preview: the oximeter
@@ -134,11 +137,39 @@ values drop out. Board 4's receiver is faulty and unused: never assign a photodi
 
 **Events and commands** (see "Devices: events and commands" in the backend README) are named
 `oximeter.state`, `oximeter.config`, `oximeter.check`, `oximeter.matrix`, `oximeter.diag`,
-`oximeter.result` (the latest verdict, live), `oximeter.samples`, `gsr.state` (the live reading),
+`oximeter.result` (the latest verdict, live), `gsr.state` (the live voltage),
 `device.acquisition` and `log`; commands are `oximeter.calibrate`, `run`, `stop`, `hold`,
-`diagnose`, `set_config`, `reset_config`, `stream`, `refresh`. Every board also answers
+`diagnose`, `set_config`, `reset_config`, `refresh`. Every board also answers
 `acquisition.set` (`{"state": "idle" | "preview" | "recording"}`), `info` and `reboot`, and reports
 `device.info` (firmware, memory, WiFi signal, sensors).
+
+## Updating the firmware over WiFi (OTA)
+
+After one flash by cable, the firmware can be updated from the website (*Devices* → the board →
+*Firmware*): upload the image PlatformIO built (`pio run -e esp32`, then
+`.pio/build/esp32/firmware.bin`), then *Install on this board*. The board downloads it from the
+server with its device token, checks it against the MD5 the server announced through the
+(authenticated) websocket, writes it to the other of its two application slots, and restarts into
+it. If anything fails before the end, the running firmware is untouched. Progress is shown on the
+page. It needs the ESP32 partition table of this project (`min_spiffs.csv`, two 1.9 MB slots,
+already selected in `platformio.ini`); a board flashed with another table must be flashed by cable
+once more.
+
+**The first flash by cable** can be done without PlatformIO and without the source: download the
+image from the website's *Firmware* tab and write it where the first application slot starts:
+
+```bash
+pip install esptool
+esptool.py --chip esp32 --port /dev/ttyUSB0 write_flash 0x10000 firmware.bin   # COM3 on Windows
+```
+
+The image has your WiFi credentials and device token compiled in (it is only downloadable by the
+operator). A firmware that cannot reach the server cannot be fixed over the air: keep a cable at
+hand for the first updates. Rollback is not enabled: a firmware that crashes at boot needs one.
+
+**WiFi away from home.** `secrets.h` may also define a second network (`WIFI_SSID_2`,
+`WIFI_PASSWORD_2`, see `secrets.example.h`), for example a phone's hotspot: the board joins
+whichever of the two it finds.
 
 ## Adding a sensor
 

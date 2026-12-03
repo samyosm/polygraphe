@@ -2,6 +2,7 @@
 
 import asyncio
 import logging
+import time
 from dataclasses import dataclass, field
 from datetime import timedelta
 
@@ -9,9 +10,12 @@ from app.auth import OperatorAuth
 from app.bus import MeasurementBus
 from app.config import Settings
 from app.control import AcquisitionService, DeviceHub
+from app.firmware import FirmwareStore
 from app.ingestion import DataSource, DeviceRegistry, IngestionService
 from app.ingestion.dummy import DummySource, default_generators
 from app.processing import ProcessingEngine, default_processors
+from app.processing.gsr import OpenCircuitBaseline, live_reading
+from app.processing.oximetry import OximeterService
 from app.storage import (
     MeasurementRepository,
     TrialRepository,
@@ -33,6 +37,9 @@ class Services:
     devices: DeviceRegistry
     hub: DeviceHub
     acquisition: AcquisitionService
+    oximeter: OximeterService
+    firmware: FirmwareStore
+    gsr_baseline: OpenCircuitBaseline
     ingestion: IngestionService
     engine: ProcessingEngine
     trials: TrialService
@@ -46,11 +53,21 @@ class Services:
         trial_repository = build_trial_repository(settings)
         devices = DeviceRegistry()
         hub = DeviceHub()
-        engine = ProcessingEngine(measurements, default_processors())
+        gsr_baseline = OpenCircuitBaseline(settings.gsr_open_circuit_mv)
+        engine = ProcessingEngine(
+            measurements, default_processors(gsr_baseline, settings.gsr_supply_mv)
+        )
         bus.subscribe(engine.on_measurements)
         # The trials say which devices must be measuring; the service tells the devices.
         acquisition = AcquisitionService(hub, lambda device_id: trials.recording_trial(device_id))
         trials = TrialService(trial_repository, measurements, bus, acquisition=acquisition)
+        # The device processes nothing: its raw samples are processed here.
+        oximeter = OximeterService(
+            hub=hub,
+            store=measurements,
+            bulk_store=measurements.inner,
+            recording_trial=lambda device_id: trials.recording_trial(device_id),
+        )
         return cls(
             settings=settings,
             bus=bus,
@@ -62,11 +79,24 @@ class Services:
             engine=engine,
             trials=trials,
             acquisition=acquisition,
+            oximeter=oximeter,
+            firmware=FirmwareStore(settings.firmware_dir),
+            gsr_baseline=gsr_baseline,
             operator_auth=OperatorAuth(
                 password=settings.operator_password.get_secret_value(),
                 secret_key=settings.secret_key.get_secret_value(),
                 lifetime=timedelta(hours=settings.operator_session_hours),
             ),
+        )
+
+    def gsr_reading(self, device_id: str, reading: dict) -> dict:
+        """What the skin conductance module reported, with its conductance worked out here."""
+        return live_reading(
+            self.gsr_baseline,
+            self.settings.gsr_supply_mv,
+            device_id,
+            reading,
+            time.time(),
         )
 
     def background_sources(self) -> list[DataSource]:
@@ -92,6 +122,7 @@ class Services:
         await asyncio.gather(*self._background, return_exceptions=True)
         self._background.clear()
         await self.acquisition.stop()
+        await self.oximeter.flush()
         await self.engine.stop()
         await self.trial_repository.close()
         await self.measurements.close()

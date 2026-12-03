@@ -166,6 +166,16 @@ export interface Segment {
   end?: number;
 }
 
+/** What an over-the-air update is doing, as the device reports it. */
+export interface FirmwareUpdate {
+  state: "starting" | "downloading" | "installed" | "failed" | string;
+  id: string;
+  percent?: number;
+  detail?: string;
+  /** Unix ms. */
+  at: number;
+}
+
 export interface DeviceSnapshot {
   /** The first snapshot of the server arrived. */
   loaded: boolean;
@@ -176,6 +186,7 @@ export interface DeviceSnapshot {
   /** Unix ms of the last state event, to tell when the device went quiet. */
   stateAt?: number;
   acquisition?: AcquisitionState;
+  update?: FirmwareUpdate;
   result?: OximeterResult;
   gsr?: GsrReading;
   /** The recent steps of the oximeter, oldest first. */
